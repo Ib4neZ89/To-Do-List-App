@@ -34,6 +34,12 @@ const CATS = [
   ] },
   { id: 'baumarkt', name: 'Baumarkt & Werkzeug', icon: '🛠️' },
   { id: 'elektro', name: 'Elektrogeräte', icon: '🔌' },
+  { id: 'angeln', name: 'Angeln & Camping', icon: '🎣', children: [
+    { id: 'angeln/geraet', name: 'Angelzeug' },
+    { id: 'angeln/koeder', name: 'Köder & Futter' },
+    { id: 'angeln/camping', name: 'Camping & Lager' },
+    { id: 'angeln/kleidung', name: 'Kleidung & Wetterschutz' },
+  ] },
   { id: 'sonstiges', name: 'Sonstiges', icon: '📦' },
 ];
 const CAT_BY_ID = {};
@@ -48,24 +54,29 @@ const CAT_WORDS = {
   'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'thunfisch', 'garnele', 'bratwurst', 'würstchen', 'geschnetzeltes'],
   'lm/streich': ['nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'margarine', 'aufstrich', 'erdnussbutter'],
   'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla'],
-  'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'gewürz', 'öl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'dose', 'konserve', 'passierte', 'tomatenmark', 'ketchup', 'senf', 'mayo', 'gnocchi', 'klöße', 'suppe', 'tkp', 'tiefkühl', 'pizza', 'müsli', 'cornflakes', 'haferflocken', 'linsen', 'stärke', 'backpulver', 'hefe'],
+  'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'gewürz', 'öl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'dose', 'konserve', 'passierte', 'tomatenmark', 'ketchup', 'senf', 'mayo', 'gnocchi', 'klöße', 'suppe', 'tkp', 'tiefkühl', 'pizza', 'müsli', 'cornflakes', 'haferflocken', 'linsen', 'stärke', 'backpulver', 'hefe', 'speisen', 'proviant'],
   'lm/suess': ['süß', 'schoko', 'chips', 'snack', 'keks', 'gummibär', 'bonbon', 'streusel', 'colakracher', 'eis', 'nüsse', 'flips', 'salzstangen'],
   'getraenke': ['apfelsaft', 'orangensaft', 'multivitaminsaft', 'traubensaft', 'wasser', 'cola', 'fanta', 'sprite', 'spezi', 'bier', 'wein', 'sekt', 'saft', 'tee', 'kaffee', 'limo', 'gin', 'tonic', 'whisky', 'vodka', 'schorle', 'eistee', 'energy'],
   'drogerie/pflege': ['deo', 'dusch', 'shampoo', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'tampon', 'binden', 'pflaster', 'sonnencreme', 'lotion'],
-  'drogerie/haushalt': ['klopapier', 'toilettenpapier', 'küchenrolle', 'reiniger', 'spüli', 'spülmittel', 'tabs', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'waschmittel', 'weichspüler', 'wc', 'schwamm', 'lappen', 'batterie', 'reinigungstücher', 'kerze'],
+  'drogerie/haushalt': ['klopapier', 'toilettenpapier', 'küchenrolle', 'reiniger', 'spüli', 'spülmittel', 'tabs', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'waschmittel', 'weichspüler', 'wc', 'schwamm', 'lappen', 'reinigungstücher', 'kerze'],
   'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack'],
-  'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher'],
+  'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank'],
+  'angeln/geraet': ['rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein'],
+  'angeln/koeder': ['köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator'],
+  'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher'],
+  'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo'],
 };
 function guessCat(title, hasSubs) {
   const known = state && state.known[norm(title)];
   if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat;
-  if (hasSubs) return 'lm/rezepte';
   const t = ' ' + norm(title) + ' ';
   let best = null, bestLen = 0;
   Object.entries(CAT_WORDS).forEach(([cat, words]) => words.forEach(w => {
     const hit = w.length <= 3 ? new RegExp('[^a-zäöüß]' + w).test(t) : t.includes(w); // kurze Wörter nur am Wortanfang
     if (hit && w.length > bestLen) { best = cat; bestLen = w.length; }
   }));
+  // Punkte mit Unterpunkten sind Rezepte – außer ein Stichwort außerhalb der Lebensmittel passt (z. B. Batterien, Getränke)
+  if (hasSubs && (!best || best.startsWith('lm/'))) return 'lm/rezepte';
   return best || 'sonstiges';
 }
 const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? it.cat : guessCat(it.title, it.subs && it.subs.length);
