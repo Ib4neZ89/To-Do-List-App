@@ -31,6 +31,13 @@ const SVG_ICONS = {
   turnbox: () => pic(`<rect x="3" y="10" width="18" height="10" rx="2" fill="#4f7fd0"/><rect x="2.5" y="7" width="19" height="4" rx="1.5" fill="#79a2e6"/>
     <rect x="12" y="3.2" width="8" height="2.6" rx="1" fill="#fff" stroke="#9aa3a8" stroke-width=".6" transform="rotate(-15 16 4.5)"/><rect x="18.3" y="2.2" width="2" height="2.6" rx=".6" fill="#e08a3c" transform="rotate(-15 16 4.5)"/>
     <rect x="9" y="13" width="6" height="2" rx="1" fill="#dbe7fb"/>`),
+  // CPAP-Maske (Überdruck bei Schlafapnoe): schlafendes Gesicht mit Nasen-Mund-Maske und Schlauch
+  cpap: () => pic(`<circle cx="11" cy="11" r="9.2" fill="#ffd25a" stroke="#d9a520" stroke-width=".8"/>
+    <path d="M6 8.6q1.6 1.3 3.2 0M12.8 8.6q1.6 1.3 3.2 0" fill="none" stroke="#5b4a1c" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M8 12.2q3-2.4 6 0l.6 3.6q-3.6 2.6-7.2 0z" fill="#d6ecfa" stroke="#4d8fc4" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M7.2 13.4 3.4 12M14.8 13.4l3.8-1.4" stroke="#4d8fc4" stroke-width="1" stroke-linecap="round"/>
+    <path d="M11 17.6q0 3 3.5 3.6t5.5 1.6" fill="none" stroke="#8d969b" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="19.2" y="6.4" font-size="5.5" font-weight="700" fill="#4d8fc4" font-family="sans-serif">z</text>`),
   // Kimme: kleine Leiste mit V-Nut, in der beim Drehen das Blättchen liegt (Stirnansicht)
   kimme: () => pic(`<path d="M2.5 9h5.5l4 6 4-6h5.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" fill="#c9965c" stroke="#8a5a2b" stroke-width="1" stroke-linejoin="round"/>
     <path d="M7.2 7.6 12 14.2l4.8-6.6" fill="none" stroke="#8d969b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,6 +58,7 @@ const SVG_ICONS = {
     <text x="14" y="49.5" font-size="11" font-weight="700" fill="#6b7176" text-anchor="middle" font-family="sans-serif">+</text>`),
 };
 const SVG_RULES = [
+  { re: /schlafmaske|cpap|atemmaske/i, icon: 'cpap', name: 'CPAP-Maske (Überdruck-Atemtherapie bei Schlafapnoe)' },
   { re: /turnbox|drehbox|stopfbox/i, icon: 'turnbox', name: 'Turnbox – Kunststoffkiste mit Drehzubehör' },
   { re: /\bkimme/i, icon: 'kimme', name: 'Kimme – Leiste mit V-Nut als Ablage für das Blättchen beim Drehen' },
   { re: /\b(AAA|micro|LR03)\b/i, icon: 'AAA', name: BAT.AAA.name + ' · Ø 10,5 × 44,5 mm' },
@@ -83,7 +91,7 @@ const ICON_WORDS = {
   '🔋': ['akku', 'powerbank'], '🔌': ['kabel', 'ladegerät', 'stecker', 'adapter', 'steckdose'], '💡': ['lampe', 'glühbirne', 'leuchtmittel'], '🎧': ['headset', 'kopfhörer'], '⌚': ['smartwatch', 'uhr'],
   '🎣': ['rute', 'ruten', 'angel', 'rodpod'], '🥅': ['kescher'], '🪱': ['wurm', 'würmer', 'maden'], '🪣': ['eimer'], '⛺': ['zelt'], '⛱️': ['schirmzelt'],
   '🪑': ['stuhl', 'campingtisch', 'tisch'], '🛒': ['bollerwagen'], '🧥': ['jacke', 'pullover'], '🥾': ['stiefel'], '👖': ['wathose', 'hose'], '🧢': ['cappy', 'mütze'],
-  '🕶️': ['brille'], '🛌': ['schlafsack'], '😴': ['schlafmaske'], '🧦': ['socken'], '👕': ['t-shirt', 'shirt'], '🔥': ['wärmer', 'beheiz'], '🚬': ['tabak', 'zigarette'],
+  '🕶️': ['brille'], '🛌': ['schlafsack'], '🧦': ['socken'], '👕': ['t-shirt', 'shirt'], '🔥': ['wärmer', 'beheiz'], '🚬': ['tabak', 'zigarette'],
   '🍽️': ['speisen', 'essen', 'proviant'],
   '🍸': ['gin', 'tonic', 'cocktail'], '🥟': ['klöße', 'knödel', 'maultasche'], '🥪': ['aufschnitt', 'sandwich'], '📜': ['backpapier', 'alufolie'],
   '🚽': ['wc'], '🌿': ['pesto', 'kräuter', 'basilikum', 'schnittlauch'], '🧊': ['tkp', 'tiefkühl', 'kühlbox'], '🫧': ['reinigungstücher', 'feuchte tücher'],
