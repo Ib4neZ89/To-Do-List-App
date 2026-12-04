@@ -167,3 +167,11 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .check.add:hover i{background:var(--accent-soft);border-style:solid}
 .check.add.on i{border-style:solid;background:var(--accent);color:#fff}
 .check.add.on i::after{content:"✓"}
+
+/* Icons für Punkte und Unterpunkte */
+.ico{flex:none;width:30px;height:38px;display:grid;place-items:center;font-size:21px;line-height:1;margin-right:4px}
+.ico.dim{opacity:.35;filter:grayscale(.4)}
+.ico.svg svg{height:38px;width:19px;display:block}
+.subitem .ico{width:26px;font-size:18px}
+.done .ico:not(.svg){opacity:.55}
+.done .ico.dim{opacity:.25}

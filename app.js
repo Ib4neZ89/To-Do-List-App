@@ -16,29 +16,29 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
    Jeder Punkt trägt „cat“ (id der Rubrik); bekannte Punkte merken sich ihre Rubrik für das nächste Mal. */
 const CATS = [
   { id: 'lm', name: 'Lebensmittel', icon: '🍽️', children: [
-    { id: 'lm/rezepte', name: 'Rezepte' },
-    { id: 'lm/gemuese', name: 'Gemüse' },
-    { id: 'lm/obst', name: 'Obst' },
-    { id: 'lm/milch', name: 'Milchprodukte & Eier' },
-    { id: 'lm/aufschnitt', name: 'Aufschnitt & Käse' },
-    { id: 'lm/fleisch', name: 'Fleisch & Fisch' },
-    { id: 'lm/streich', name: 'Streichgut' },
-    { id: 'lm/brot', name: 'Brot & Backwaren' },
-    { id: 'lm/vorrat', name: 'Nudeln, Reis & Vorrat' },
-    { id: 'lm/suess', name: 'Süßes & Snacks' },
+    { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳' },
+    { id: 'lm/gemuese', name: 'Gemüse', icon: '🥕' },
+    { id: 'lm/obst', name: 'Obst', icon: '🍎' },
+    { id: 'lm/milch', name: 'Milchprodukte & Eier', icon: '🥛' },
+    { id: 'lm/aufschnitt', name: 'Aufschnitt & Käse', icon: '🧀' },
+    { id: 'lm/fleisch', name: 'Fleisch & Fisch', icon: '🥩' },
+    { id: 'lm/streich', name: 'Streichgut', icon: '🍯' },
+    { id: 'lm/brot', name: 'Brot & Backwaren', icon: '🥖' },
+    { id: 'lm/vorrat', name: 'Nudeln, Reis & Vorrat', icon: '🍝' },
+    { id: 'lm/suess', name: 'Süßes & Snacks', icon: '🍫' },
   ] },
   { id: 'getraenke', name: 'Getränke', icon: '🥤' },
   { id: 'drogerie', name: 'Drogerie & Haushalt', icon: '🧴', children: [
-    { id: 'drogerie/pflege', name: 'Körperpflege' },
-    { id: 'drogerie/haushalt', name: 'Haushalt & Putzen' },
+    { id: 'drogerie/pflege', name: 'Körperpflege', icon: '🧼' },
+    { id: 'drogerie/haushalt', name: 'Haushalt & Putzen', icon: '🧽' },
   ] },
   { id: 'baumarkt', name: 'Baumarkt & Werkzeug', icon: '🛠️' },
   { id: 'elektro', name: 'Elektrogeräte', icon: '🔌' },
   { id: 'angeln', name: 'Angeln & Camping', icon: '🎣', children: [
-    { id: 'angeln/geraet', name: 'Angelzeug' },
-    { id: 'angeln/koeder', name: 'Köder & Futter' },
-    { id: 'angeln/camping', name: 'Camping & Lager' },
-    { id: 'angeln/kleidung', name: 'Kleidung & Wetterschutz' },
+    { id: 'angeln/geraet', name: 'Angelzeug', icon: '🪝' },
+    { id: 'angeln/koeder', name: 'Köder & Futter', icon: '🪱' },
+    { id: 'angeln/camping', name: 'Camping & Lager', icon: '⛺' },
+    { id: 'angeln/kleidung', name: 'Kleidung & Wetterschutz', icon: '🧥' },
   ] },
   { id: 'sonstiges', name: 'Sonstiges', icon: '📦' },
 ];
@@ -233,7 +233,7 @@ function itemHtml(it) {
   const subsHtml = open ? `<ul class="subs">
       ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
-        <span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
+        ${iconHtml(s.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
       <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
       ${n ? `<li class="sub-collapse"><button data-act="expand">▴ Einklappen</button></li>` : ''}
@@ -241,7 +241,7 @@ function itemHtml(it) {
   return `<li class="item ${open ? 'open' : ''}" data-id="${it.id}">
     <div class="row">
       <button class="check ${it.done ? 'on' : ''} ${part ? 'part' : ''}" style="${part ? `--p:${Math.round(d / n * 100)}%` : ''}" data-act="toggle" aria-label="${it.done ? 'Als offen markieren' : 'Abhaken'}"><i></i></button>
-      <div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<button class="subs-toggle" data-act="expand" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span> ${it.done ? `${n} Unterpunkte` : `${d} von ${n} erledigt`}${open ? '' : ' · ausklappen'}</button>` : ''}</div>
+      ${iconHtml(it.title, itemCat(it))}<div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<button class="subs-toggle" data-act="expand" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span> ${it.done ? `${n} Unterpunkte` : `${d} von ${n} erledigt`}${open ? '' : ' · ausklappen'}</button>` : ''}</div>
       <button class="star ${it.star ? 'on' : ''}" data-act="star" aria-label="Wichtig">${it.star ? '★' : '☆'}</button>
       <button class="more" data-act="menu" aria-label="Mehr">⋮</button>
     </div>${subsHtml}</li>`;
@@ -290,7 +290,7 @@ function knownHtml(e, here) {
   const meta = [n ? `${n} Unterpunkte` : '', st].filter(Boolean).join(' · ');
   return `<li class="item known ${here && !here.done ? 'here' : ''}" data-k="${esc(e.key)}"><div class="row">
     <button class="check add ${here && !here.done ? 'on' : ''}" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
-    <div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
+    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
     <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
 }
 function renderMenu(items) {
