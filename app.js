@@ -1,0 +1,711 @@
+'use strict';
+/* To Do List – Listen, Punkte mit Unterpunkten, bekannte Punkte mit Suche und Vorschlägen.
+   Daten: lokale Kopie im localStorage (Schlüssel KEY, sofort verfügbar und offline) und
+   gemeinsamer Stand im GitHub-Repo (siehe „Synchronisation“ unten), damit PC und Handy dieselben Listen sehen. */
+
+const KEY = 'todo-app-v1';
+const EMOJIS = ['🛒','🍳','🏠','💼','📚','🎁','🧹','🛠️','🌱','💊','🐾','✈️','🎉','💡','📝','⭐'];
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Daten ---------- */
+let state = load();
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [] };
+let undoSnap = null, toastTimer = null;
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.lists)) return Object.assign({ items: [], known: {}, ui: {} }, s);
+  } catch (e) { /* defekte Daten: neu anfangen */ }
+  const id = uid();
+  return { version: 1, fresh: true, lists: [{ id, name: 'Einkaufen', emoji: '🛒', created: Date.now() }], items: [], known: {}, deleted: {}, ui: { list: id } };
+}
+function save() {
+  state.ui = { list: ui.list };
+  stamp();
+  localStorage.setItem(KEY, JSON.stringify(state));
+  syncPush();
+}
+function snapshot() { undoSnap = JSON.stringify(state); }
+
+const listById = id => state.lists.find(l => l.id === id);
+const itemById = id => state.items.find(i => i.id === id);
+const itemsOf = id => state.items.filter(i => i.listId === id);
+
+/* bekannte Punkte merken: Titel, Häufigkeit, zuletzt benutzt, zuletzt benutzte Unterpunkte */
+function remember(title, subs, isSub) {
+  const k = norm(title);
+  if (!k) return;
+  const e = state.known[k] || { title: title.trim(), count: 0, last: 0 };
+  e.title = title.trim();
+  e.count++;
+  e.last = Date.now();
+  if (isSub) e.sub = true;
+  else delete e.sub;
+  if (subs && subs.length) e.subs = subs.slice();
+  state.known[k] = e;
+}
+function rememberSubs(item) {
+  const k = norm(item.title), e = state.known[k];
+  if (e) e.subs = item.subs.map(s => s.title);
+}
+
+/* ---------- Aktionen ---------- */
+function addItem(title, subTitles) {
+  title = title.trim();
+  if (!title || !ui.list) return;
+  snapshot();
+  const subs = (subTitles || []).map(t => ({ id: uid(), title: t, done: false }));
+  const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs };
+  state.items.push(it);
+  remember(title, subTitles);
+  save(); renderList();
+  scrollToItem(it.id);
+}
+function reopenItem(it) {
+  snapshot();
+  it.done = false; it.doneAt = null; it.created = Date.now();
+  it.subs.forEach(s => s.done = false);
+  remember(it.title, it.subs.map(s => s.title));
+  save(); renderList();
+  scrollToItem(it.id);
+  toast(`„${it.title}“ wieder aufgenommen`);
+}
+function toggleItem(id) {
+  const it = itemById(id); if (!it) return;
+  snapshot();
+  it.done = !it.done;
+  it.doneAt = it.done ? Date.now() : null;
+  it.subs.forEach(s => s.done = it.done);
+  save(); render();
+  if (it.done) toast(`„${it.title}“ erledigt`, true);
+}
+function toggleSub(itemId, subId) {
+  const it = itemById(itemId); if (!it) return;
+  const s = it.subs.find(x => x.id === subId); if (!s) return;
+  snapshot();
+  s.done = !s.done;
+  const all = it.subs.every(x => x.done);
+  if (all && !it.done) { it.done = true; it.doneAt = Date.now(); toast(`Alle Unterpunkte erledigt – „${it.title}“ abgehakt`, true); }
+  else if (!all && it.done) { it.done = false; it.doneAt = null; }
+  save(); render();
+}
+function addSub(itemId, title) {
+  const it = itemById(itemId); title = title.trim();
+  if (!it || !title) return;
+  snapshot();
+  it.subs.push({ id: uid(), title, done: false });
+  if (it.done) { it.done = false; it.doneAt = null; }
+  remember(title, null, true);
+  rememberSubs(it);
+  save(); render();
+}
+function deleteSub(itemId, subId) {
+  const it = itemById(itemId); if (!it) return;
+  snapshot();
+  it.subs = it.subs.filter(s => s.id !== subId);
+  rememberSubs(it);
+  save(); render();
+  toast('Unterpunkt gelöscht', true);
+}
+function deleteItem(id) {
+  const it = itemById(id); if (!it) return;
+  snapshot();
+  state.items = state.items.filter(i => i.id !== id);
+  save(); render();
+  toast(`„${it.title}“ gelöscht`, true);
+}
+function undo() {
+  if (!undoSnap) return;
+  state = JSON.parse(undoSnap); undoSnap = null;
+  save(); render(); hideToast();
+}
+
+/* ---------- Darstellung ---------- */
+function render() {
+  renderNav();
+  const app = $('#app');
+  app.classList.toggle('in-list', ui.view === 'list');
+  app.classList.toggle('in-search', ui.view === 'search');
+  $('#view-list').hidden = ui.view !== 'list' || !listById(ui.list);
+  $('#view-search').hidden = ui.view !== 'search';
+  $('#view-empty').hidden = !$('#view-list').hidden || ui.view === 'search';
+  if (ui.view === 'list') renderList();
+  if (ui.view === 'search') renderSearch();
+}
+
+function renderNav() {
+  $('#list-nav').innerHTML = state.lists.map(l => {
+    const n = itemsOf(l.id).filter(i => !i.done).length;
+    return `<li class="${l.id === ui.list && ui.view === 'list' ? 'active' : ''}"><button data-list="${l.id}">
+      <span class="emoji">${esc(l.emoji || '📝')}</span><span class="name">${esc(l.name)}</span><span class="count">${n || ''}</span></button></li>`;
+  }).join('');
+}
+
+function itemHtml(it) {
+  const n = it.subs.length, d = it.subs.filter(s => s.done).length;
+  const open = ui.expanded.has(it.id);
+  const part = !it.done && d > 0;
+  const subsHtml = open ? `<ul class="subs">
+      ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
+        <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
+        <span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
+        <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
+      <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
+    </ul>` : '';
+  return `<li class="item ${open ? 'open' : ''}" data-id="${it.id}">
+    <div class="row">
+      <button class="check ${it.done ? 'on' : ''} ${part ? 'part' : ''}" style="${part ? `--p:${Math.round(d / n * 100)}%` : ''}" data-act="toggle" aria-label="${it.done ? 'Als offen markieren' : 'Abhaken'}"><i></i></button>
+      <div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<div class="sub">${d} von ${n}</div>` : ''}</div>
+      <button class="star ${it.star ? 'on' : ''}" data-act="star" aria-label="Wichtig">${it.star ? '★' : '☆'}</button>
+      <button class="more" data-act="menu" aria-label="Mehr">⋮</button>
+    </div>${subsHtml}</li>`;
+}
+
+function renderList() {
+  const l = listById(ui.list);
+  if (!l) return;
+  $('#list-title').textContent = `${l.emoji || ''} ${l.name}`.trim();
+  const items = itemsOf(l.id);
+  const open = items.filter(i => !i.done).sort((a, b) => (b.star - a.star) || (a.created - b.created));
+  const done = items.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  // Fokus im Unterpunkt-Feld über das Neuzeichnen retten
+  const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.subadd;
+  $('#open-items').innerHTML = open.map(itemHtml).join('');
+  $('#done-toggle').hidden = !done.length;
+  $('#done-toggle').classList.toggle('open', ui.showDone);
+  $('#done-count').textContent = done.length;
+  $('#done-items').hidden = !ui.showDone;
+  $('#done-items').innerHTML = ui.showDone ? done.map(itemHtml).join('') : '';
+  if (f) { const el = document.querySelector(`[data-subadd="${f}"]`); if (el) el.focus(); }
+  renderNav();
+  updateDatalist();
+}
+
+function scrollToItem(id) {
+  requestAnimationFrame(() => {
+    const el = document.querySelector(`.item[data-id="${id}"]`);
+    if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+}
+
+function updateDatalist() {
+  let dl = $('#known-sub');
+  if (!dl) { dl = document.createElement('datalist'); dl.id = 'known-sub'; document.body.appendChild(dl); }
+  const top = Object.values(state.known).sort((a, b) => b.count - a.count).slice(0, 300);
+  dl.innerHTML = top.map(k => `<option value="${esc(k.title)}">`).join('');
+}
+
+/* ---------- Suche und Vorschläge ---------- */
+function score(k, q) {
+  const t = norm(k.title);
+  const i = t.indexOf(q);
+  if (i < 0) return -1;
+  return (i === 0 ? 1000 : t.split(' ').some(w => w.startsWith(q)) ? 500 : 0) + Math.min(k.count, 50) * 5 + k.last / 1e12;
+}
+function hl(text, q) {
+  const i = norm(text).indexOf(q);
+  if (!q || i < 0) return esc(text);
+  return esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length));
+}
+function searchKnown(q, limit) {
+  q = norm(q);
+  if (!q) return [];
+  return Object.entries(state.known)
+    .map(([key, k]) => ({ key, k, s: score(k, q) }))
+    .filter(x => x.s >= 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, limit || 50);
+}
+
+function computeSuggestions(text) {
+  const q = norm(text);
+  if (!q) return [];
+  const items = itemsOf(ui.list);
+  const openKeys = new Set(items.filter(i => !i.done).map(i => norm(i.title)));
+  const out = [];
+  // 1. erledigte Punkte dieser Liste: wieder aufnehmen
+  const doneHits = items.filter(i => i.done && norm(i.title).includes(q))
+    .sort((a, b) => (norm(b.title).startsWith(q) - norm(a.title).startsWith(q)) || (b.doneAt - a.doneAt));
+  const seen = new Set();
+  doneHits.slice(0, 5).forEach(i => { const k = norm(i.title); if (!seen.has(k)) { seen.add(k); out.push({ type: 'reopen', item: i }); } });
+  // 2. bekannte Punkte: übernehmen
+  searchKnown(q, 20).forEach(({ key, k }) => {
+    if (seen.has(key) || openKeys.has(key)) return;
+    seen.add(key);
+    out.push({ type: 'known', key, k });
+  });
+  // 3. bereits offen auf der Liste
+  const dup = items.find(i => !i.done && norm(i.title) === q);
+  if (dup) out.unshift({ type: 'dup', item: dup });
+  return out.slice(0, 8);
+}
+
+function renderSuggest() {
+  const box = $('#suggest'), text = $('#add-input').value;
+  const q = norm(text);
+  ui.suggestions = computeSuggestions(text);
+  if (!ui.suggestions.length) { box.hidden = true; return; }
+  box.innerHTML = '<h4>Vorschläge</h4>' + ui.suggestions.map((s, i) => {
+    const cls = `sg ${i === ui.sel ? 'sel' : ''}`;
+    if (s.type === 'dup') return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.item.title, q)}<small>steht schon offen auf dieser Liste</small></span><span class="tag">anzeigen</span></button>`;
+    if (s.type === 'reopen') {
+      const n = s.item.subs.length;
+      return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.item.title, q)}<small>erledigt${n ? ` · ${n} Unterpunkte` : ''}</small></span><span class="tag">wieder aufnehmen</span></button>`;
+    }
+    const subs = s.k.subs && s.k.subs.length ? s.k.subs : null;
+    return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.k.title, q)}<small>${subs ? subs.length + ' Unterpunkte: ' + esc(subs.join(', ')) : s.k.count + '× verwendet'}</small></span><span class="tag">übernehmen</span></button>`;
+  }).join('');
+  box.hidden = false;
+}
+
+function applySuggestion(i) {
+  const s = ui.suggestions[i]; if (!s) return;
+  clearAdd();
+  if (s.type === 'dup') { ui.expanded.add(s.item.id); renderList(); scrollToItem(s.item.id); return; }
+  if (s.type === 'reopen') return reopenItem(s.item);
+  addItem(s.k.title, s.k.subs && !s.k.sub ? s.k.subs : null);
+}
+function clearAdd() {
+  $('#add-input').value = '';
+  ui.sel = -1; ui.suggestions = [];
+  $('#suggest').hidden = true;
+}
+function submitAdd() {
+  const text = $('#add-input').value.trim();
+  if (ui.sel >= 0 && ui.suggestions[ui.sel]) return applySuggestion(ui.sel);
+  if (!text) return;
+  const q = norm(text);
+  const items = itemsOf(ui.list);
+  const doneSame = items.find(i => i.done && norm(i.title) === q);
+  clearAdd();
+  if (doneSame) return reopenItem(doneSame); // statt Doppelung: erledigten Punkt zurückholen
+  const k = state.known[q];
+  addItem(text, k && k.subs && !k.sub ? k.subs : null);
+}
+
+function renderSearch() {
+  const raw = $('#global-search').value, q = norm(raw);
+  const res = searchKnown(q, 100);
+  const l = listById(ui.list);
+  $('#search-hint').textContent = !q ? 'Suchbegriff eingeben.' : res.length ? `${res.length} bekannte Punkte${l ? ` · „Hinzufügen“ fügt zu „${l.name}“ hinzu` : ''}` : 'Keine bekannten Punkte gefunden.';
+  $('#search-results').innerHTML = res.map(({ key, k }) => {
+    const where = [...new Set(state.items.filter(i => norm(i.title) === key).map(i => (listById(i.listId) || {}).name).filter(Boolean))];
+    const info = [`${k.count}× verwendet`, k.subs && k.subs.length ? `${k.subs.length} Unterpunkte` : '', k.sub ? 'als Unterpunkt' : '', where.length ? 'in ' + where.join(', ') : ''].filter(Boolean).join(' · ');
+    return `<li><span class="t">${hl(k.title, q)}<small>${esc(info)}</small></span>
+      ${l ? `<button data-add="${esc(key)}">Hinzufügen</button>` : ''}<button class="forget" data-forget="${esc(key)}" title="Aus bekannten Punkten entfernen">✕</button></li>`;
+  }).join('');
+}
+
+/* ---------- Bottom-Sheet ---------- */
+function openSheet(html, onReady) {
+  $('#sheet').innerHTML = html;
+  $('#sheet').hidden = false; $('#sheet-backdrop').hidden = false;
+  if (onReady) onReady($('#sheet'));
+}
+function closeSheet() { $('#sheet').hidden = true; $('#sheet-backdrop').hidden = true; $('#sheet').innerHTML = ''; }
+
+function listEditor(list) {
+  let emoji = list ? list.emoji : EMOJIS[0];
+  openSheet(`<h3>${list ? 'Liste bearbeiten' : 'Neue Liste'}</h3>
+    <div class="field"><input id="sh-name" placeholder="Name der Liste" value="${list ? esc(list.name) : ''}" maxlength="60"></div>
+    <div class="emojis">${EMOJIS.map(e => `<button type="button" data-emoji="${e}" class="${e === emoji ? 'sel' : ''}">${e}</button>`).join('')}</div>
+    <div class="actions"><button data-close>Abbrechen</button><button class="primary" id="sh-ok">${list ? 'Speichern' : 'Anlegen'}</button></div>`, sh => {
+    const name = sh.querySelector('#sh-name');
+    setTimeout(() => name.focus(), 50);
+    sh.querySelectorAll('[data-emoji]').forEach(b => b.onclick = () => {
+      emoji = b.dataset.emoji;
+      sh.querySelectorAll('[data-emoji]').forEach(x => x.classList.toggle('sel', x === b));
+    });
+    const ok = () => {
+      const n = name.value.trim(); if (!n) { name.focus(); return; }
+      snapshot();
+      if (list) { list.name = n; list.emoji = emoji; }
+      else { const l = { id: uid(), name: n, emoji, created: Date.now() }; state.lists.push(l); ui.list = l.id; ui.view = 'list'; ui.showDone = false; }
+      save(); closeSheet(); render();
+    };
+    sh.querySelector('#sh-ok').onclick = ok;
+    name.onkeydown = e => { if (e.key === 'Enter') ok(); };
+  });
+}
+
+function listMenu() {
+  const l = listById(ui.list); if (!l) return;
+  const done = itemsOf(l.id).filter(i => i.done).length;
+  openSheet(`<h3>${esc(l.emoji || '')} ${esc(l.name)}</h3>
+    <button class="opt" data-a="edit">✏️ Umbenennen / Symbol</button>
+    <button class="opt" data-a="cleardone" ${done ? '' : 'disabled'}>🧹 Erledigte entfernen (${done})</button>
+    <button class="opt danger" data-a="del">🗑️ Liste löschen</button>`, sh => {
+    sh.querySelector('[data-a=edit]').onclick = () => listEditor(l);
+    sh.querySelector('[data-a=cleardone]').onclick = () => {
+      snapshot(); state.items = state.items.filter(i => !(i.listId === l.id && i.done));
+      save(); closeSheet(); render(); toast(`${done} erledigte Punkte entfernt (bleiben in der Suche)`, true);
+    };
+    sh.querySelector('[data-a=del]').onclick = () => {
+      if (!confirm(`Liste „${l.name}“ mit allen Punkten löschen?`)) return;
+      snapshot();
+      state.lists = state.lists.filter(x => x.id !== l.id);
+      state.items = state.items.filter(i => i.listId !== l.id);
+      ui.list = state.lists[0] ? state.lists[0].id : null; ui.view = 'home';
+      save(); closeSheet(); render(); toast(`Liste „${l.name}“ gelöscht`, true);
+    };
+  });
+}
+
+function itemMenu(id) {
+  const it = itemById(id); if (!it) return;
+  const others = state.lists.filter(l => l.id !== it.listId);
+  openSheet(`<h3>${esc(it.title)}</h3>
+    <div class="field"><input id="sh-title" value="${esc(it.title)}" maxlength="200"></div>
+    <div class="actions"><button class="primary" id="sh-save">Umbenennen</button></div>
+    <button class="opt" data-a="subs">☰ Unterpunkte ${ui.expanded.has(id) ? 'ausblenden' : 'anzeigen / hinzufügen'}</button>
+    ${others.map(l => `<button class="opt" data-move="${l.id}">➜ Verschieben nach ${esc(l.emoji || '')} ${esc(l.name)}</button>`).join('')}
+    <button class="opt danger" data-a="del">🗑️ Löschen</button>`, sh => {
+    const inp = sh.querySelector('#sh-title');
+    const ren = () => {
+      const t = inp.value.trim(); if (!t || t === it.title) { closeSheet(); return; }
+      snapshot(); it.title = t; remember(t, it.subs.map(s => s.title)); save(); closeSheet(); render();
+    };
+    sh.querySelector('#sh-save').onclick = ren;
+    inp.onkeydown = e => { if (e.key === 'Enter') ren(); };
+    sh.querySelector('[data-a=subs]').onclick = () => { toggleExpand(id); closeSheet(); };
+    sh.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
+      snapshot(); it.listId = b.dataset.move; save(); closeSheet(); render();
+      toast(`Verschoben nach „${listById(b.dataset.move).name}“`, true);
+    });
+    sh.querySelector('[data-a=del]').onclick = () => { closeSheet(); deleteItem(id); };
+  });
+}
+
+function mainMenu() {
+  openSheet(`<h3>Menü</h3>
+    <button class="opt" data-a="gh">☁️ Speicher im GitHub-Repo${sync.cfg ? ' (verbunden)' : ''}</button>
+    <button class="opt" data-a="export">⬇️ Sicherung herunterladen</button>
+    <button class="opt" data-a="import">⬆️ Sicherung einspielen</button>
+    <button class="opt" data-a="info">ℹ️ ${state.lists.length} Listen · ${state.items.length} Punkte · ${Object.keys(state.known).length} bekannte Punkte</button>`, sh => {
+    sh.querySelector('[data-a=gh]').onclick = ghSettings;
+    sh.querySelector('[data-a=export]').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `todo-sicherung-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      closeSheet();
+    };
+    sh.querySelector('[data-a=import]').onclick = () => {
+      const f = document.createElement('input'); f.type = 'file'; f.accept = 'application/json,.json';
+      f.onchange = async () => {
+        try {
+          const s = JSON.parse(await f.files[0].text());
+          if (!s || !Array.isArray(s.lists) || !Array.isArray(s.items)) throw new Error('kein gültiges Format');
+          if (!confirm('Aktuelle Daten durch die Sicherung ersetzen?')) return;
+          snapshot(); state = Object.assign({ known: {}, ui: {} }, s);
+          ui.list = state.lists[0] ? state.lists[0].id : null; ui.view = 'home';
+          save(); closeSheet(); render(); toast('Sicherung eingespielt', true);
+        } catch (e) { alert('Sicherung konnte nicht gelesen werden: ' + e.message); }
+      };
+      f.click();
+    };
+    sh.querySelector('[data-a=info]').onclick = closeSheet;
+  });
+}
+
+/* ---------- Toast ---------- */
+function toast(msg, withUndo) {
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>${withUndo && undoSnap ? '<button id="toast-undo">Rückgängig</button>' : ''}`;
+  t.hidden = false;
+  const u = $('#toast-undo'); if (u) u.onclick = undo;
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4500);
+}
+function hideToast() { $('#toast').hidden = true; }
+
+/* ---------- Ereignisse ---------- */
+function toggleExpand(id) {
+  if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id);
+  renderList();
+  if (ui.expanded.has(id)) {
+    const it = itemById(id);
+    if (it && !it.subs.length) { const el = document.querySelector(`[data-subadd="${id}"]`); if (el) el.focus(); }
+  }
+}
+
+function openList(id) {
+  if (ui.list !== id) { ui.showDone = false; clearAdd(); }
+  ui.list = id; ui.view = 'list';
+  save(); render();
+  $('.list-body').scrollTop = 0;
+}
+
+$('#list-nav').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) openList(b.dataset.list); });
+$('#btn-new-list').onclick = () => listEditor(null);
+$('#btn-menu').onclick = mainMenu;
+$('#btn-list-menu').onclick = listMenu;
+$('#btn-sync').onclick = ghSettings;
+$('#sync-status').onclick = ghSettings;
+$('#list-title').onclick = () => { const l = listById(ui.list); if (l) listEditor(l); };
+$('#btn-back').onclick = () => { ui.view = 'home'; render(); };
+$('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view = ui.list ? 'list' : 'home'; render(); };
+$('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
+
+function onItemsClick(e) {
+  const btn = e.target.closest('[data-act]'); if (!btn) return;
+  const li = btn.closest('.item'); const id = li && li.dataset.id;
+  switch (btn.dataset.act) {
+    case 'toggle': toggleItem(id); break;
+    case 'expand': toggleExpand(id); break;
+    case 'star': { const it = itemById(id); snapshot(); it.star = !it.star; save(); renderList(); break; }
+    case 'menu': itemMenu(id); break;
+    case 'sub': toggleSub(id, btn.dataset.sub); break;
+    case 'delsub': deleteSub(id, btn.dataset.sub); break;
+  }
+}
+$('#open-items').addEventListener('click', onItemsClick);
+$('#done-items').addEventListener('click', onItemsClick);
+function onSubKey(e) {
+  const inp = e.target; if (!inp.dataset || !inp.dataset.subadd) return;
+  if (e.key === 'Enter') { e.preventDefault(); const v = inp.value; inp.value = ''; addSub(inp.dataset.subadd, v); }
+}
+$('#open-items').addEventListener('keydown', onSubKey);
+$('#done-items').addEventListener('keydown', onSubKey);
+
+const addInput = $('#add-input');
+addInput.addEventListener('input', () => { ui.sel = -1; renderSuggest(); });
+addInput.addEventListener('focus', renderSuggest);
+addInput.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== addInput) $('#suggest').hidden = true; }, 150));
+addInput.addEventListener('keydown', e => {
+  const n = ui.suggestions.length;
+  if (e.key === 'ArrowUp' && n) { e.preventDefault(); ui.sel = ui.sel <= 0 ? n - 1 : ui.sel - 1; renderSuggest(); }
+  else if (e.key === 'ArrowDown' && n) { e.preventDefault(); ui.sel = ui.sel >= n - 1 ? -1 : ui.sel + 1; renderSuggest(); }
+  else if (e.key === 'Escape') { clearAdd(); }
+});
+$('#suggest').addEventListener('mousedown', e => e.preventDefault()); // Fokus im Eingabefeld halten
+$('#suggest').addEventListener('click', e => { const b = e.target.closest('[data-sg]'); if (b) { applySuggestion(+b.dataset.sg); addInput.focus(); } });
+$('#add-form').addEventListener('submit', e => { e.preventDefault(); submitAdd(); addInput.focus(); });
+
+$('#global-search').addEventListener('input', () => {
+  const q = $('#global-search').value.trim();
+  if (q) { ui.view = 'search'; render(); }
+  else { ui.view = ui.list ? 'list' : 'home'; render(); }
+});
+$('#search-results').addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), f = e.target.closest('[data-forget]');
+  if (a) {
+    const k = state.known[a.dataset.add]; if (!k || !ui.list) return;
+    const items = itemsOf(ui.list), key = a.dataset.add;
+    const open = items.find(i => !i.done && norm(i.title) === key);
+    const done = items.find(i => i.done && norm(i.title) === key);
+    if (open) toast(`„${k.title}“ steht schon auf der Liste`);
+    else if (done) reopenItem(done);
+    else { addItem(k.title, k.subs && !k.sub ? k.subs : null); toast(`„${k.title}“ hinzugefügt`, true); }
+    renderSearch();
+  }
+  if (f) {
+    const k = state.known[f.dataset.forget];
+    if (k && confirm(`„${k.title}“ aus den bekannten Punkten entfernen?`)) { snapshot(); delete state.known[f.dataset.forget]; save(); renderSearch(); }
+  }
+});
+
+$('#sheet-backdrop').onclick = closeSheet;
+$('#sheet').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+window.addEventListener('storage', e => { if (e.key === KEY) { state = load(); initBase(); render(); } }); // zweiter Tab
+
+/* ---------- Synchronisation über das GitHub-Repo ----------
+   Gemeinsamer Speicher ist eine JSON-Datei im Repo (Standard: Branch „daten“, Datei „todo-daten.json“),
+   gelesen und geschrieben über die GitHub-API mit einem Token, das auf jedem Gerät einmal eingetragen wird.
+   Jeder Eintrag (Liste, Punkt, bekannter Punkt) trägt seine Änderungszeit „upd“, Löschungen bleiben
+   90 Tage als Grabstein in „deleted“. So lassen sich gleichzeitige Änderungen von PC und Handy
+   eintragsweise zusammenführen: Die jüngere Änderung gewinnt, nichts wird blind überschrieben. */
+const GHKEY = 'todo-github';
+const GH_DEFAULT = { owner: 'Ib4neZ89', repo: 'To-Do-List', branch: 'daten', path: 'todo-daten.json', token: '' };
+const sync = { cfg: loadCfg(), base: null, timer: null, busy: false, again: false, status: 'local', last: 0 };
+
+function loadCfg() { try { const c = JSON.parse(localStorage.getItem(GHKEY)); return c && c.token ? c : null; } catch (e) { return null; } }
+function entities(s) {
+  const m = new Map();
+  s.lists.forEach(l => m.set('l:' + l.id, l));
+  s.items.forEach(i => m.set('i:' + i.id, i));
+  Object.entries(s.known).forEach(([k, v]) => m.set('k:' + k, v));
+  return m;
+}
+const bare = o => { const c = Object.assign({}, o); delete c.upd; return JSON.stringify(c); };
+function initBase() { sync.base = new Map([...entities(state)].map(([id, o]) => [id, bare(o)])); }
+
+/* vor jedem Speichern: geänderte Einträge mit Zeit versehen, verschwundene als gelöscht vermerken */
+function stamp() {
+  const now = Date.now(), m = entities(state);
+  state.deleted = state.deleted || {};
+  delete state.fresh;
+  if (!sync.base) initBase();
+  m.forEach((o, id) => { if (sync.base.get(id) !== bare(o) || !o.upd) { o.upd = now; delete state.deleted[id]; } });
+  sync.base.forEach((_, id) => { if (!m.has(id)) state.deleted[id] = now; });
+  initBase();
+}
+
+function merge(a, b) {
+  const del = Object.assign({}, b.deleted || {});
+  Object.entries(a.deleted || {}).forEach(([k, t]) => { if (!(del[k] >= t)) del[k] = t; });
+  const ea = entities(a), eb = entities(b);
+  const out = { version: 1, lists: [], items: [], known: {}, deleted: {}, ui: a.ui };
+  new Set([...ea.keys(), ...eb.keys()]).forEach(id => {
+    const x = ea.get(id), y = eb.get(id);
+    const o = !x ? y : !y ? x : ((y.upd || 0) > (x.upd || 0) ? y : x);
+    if ((del[id] || 0) >= (o.upd || 0)) return;
+    const c = JSON.parse(JSON.stringify(o));
+    if (id[0] === 'l') out.lists.push(c); else if (id[0] === 'i') out.items.push(c); else out.known[id.slice(2)] = c;
+  });
+  const limit = Date.now() - 90 * 864e5;
+  Object.entries(del).forEach(([k, t]) => { if (t > limit) out.deleted[k] = t; });
+  out.lists.sort((x, y) => (x.created || 0) - (y.created || 0));
+  return out;
+}
+/* vergleichbare Form ohne Reihenfolge und Ansichtszustand */
+function canon(s) {
+  const byId = arr => arr.slice().sort((x, y) => (x.id < y.id ? -1 : 1));
+  const keys = o => Object.keys(o || {}).sort().reduce((r, k) => (r[k] = o[k], r), {});
+  return JSON.stringify({ lists: byId(s.lists || []), items: byId(s.items || []), known: keys(s.known), deleted: keys(s.deleted) });
+}
+const payload = s => ({ version: 1, saved: new Date().toISOString(), lists: s.lists, items: s.items, known: s.known, deleted: s.deleted || {} });
+
+function adopt(s) {
+  state = s;
+  state.ui = { list: ui.list };
+  if (!listById(ui.list)) { ui.list = state.lists[0] ? state.lists[0].id : null; if (!ui.list) ui.view = 'home'; state.ui.list = ui.list; }
+  initBase();
+  localStorage.setItem(KEY, JSON.stringify(state));
+  if ($('#sheet').hidden) render(); // offenes Menü nicht unter den Fingern neu zeichnen
+}
+
+async function api(path, opt) {
+  const c = sync.cfg; opt = opt || {};
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path}`, Object.assign({ cache: 'no-store' }, opt, {
+    headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' },
+  }));
+  if (r.status === 404) return null;
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; try { e.detail = (await r.json()).message; } catch (_) { /* leer */ } throw e; }
+  return r.json();
+}
+function b64e(str) {
+  const bytes = new TextEncoder().encode(str); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), ch => ch.charCodeAt(0)));
+const filePath = () => sync.cfg.path.split('/').map(encodeURIComponent).join('/');
+
+async function readRemote() {
+  const f = await api(`/contents/${filePath()}?ref=${encodeURIComponent(sync.cfg.branch)}`);
+  if (!f) return { data: null, sha: null };
+  const txt = f.content ? b64d(f.content) : b64d((await api(`/git/blobs/${f.sha}`)).content); // > 1 MB: über den Blob
+  return { data: JSON.parse(txt), sha: f.sha };
+}
+async function ensureBranch() {
+  const b = sync.cfg.branch;
+  if (await api(`/git/ref/heads/${encodeURIComponent(b)}`)) return;
+  const repo = await api('');
+  if (!repo) { const e = new Error('Repo nicht gefunden'); e.status = 404; throw e; }
+  const base = await api(`/git/ref/heads/${encodeURIComponent(repo.default_branch)}`);
+  await api('/git/refs', { method: 'POST', body: JSON.stringify({ ref: 'refs/heads/' + b, sha: base.object.sha }) });
+}
+
+async function syncNow() {
+  if (!sync.cfg) return;
+  if (sync.busy) { sync.again = true; return; }
+  clearTimeout(sync.timer); sync.timer = null;
+  sync.busy = true; setStatus('busy');
+  try {
+    for (let a = 0; a < 4; a++) {
+      const r = await readRemote();
+      const remote = r.data || { lists: [], items: [], known: {}, deleted: {} };
+      // neues Gerät ohne eigene Einträge: Stand aus dem Repo übernehmen statt die Startliste dazuzumischen
+      const merged = state.fresh && r.data ? merge({ lists: [], items: [], known: {}, deleted: {}, ui: state.ui }, remote) : merge(state, remote);
+      if (canon(merged) !== canon(state)) adopt(merged);
+      if (r.data && canon(merged) === canon(remote)) break;
+      if (!r.sha) await ensureBranch();
+      const body = { message: 'Listen aktualisiert', content: b64e(JSON.stringify(payload(merged), null, 1)), branch: sync.cfg.branch };
+      if (r.sha) body.sha = r.sha;
+      try { await api(`/contents/${filePath()}`, { method: 'PUT', body: JSON.stringify(body) }); break; }
+      catch (e) { if ((e.status === 409 || e.status === 422) && a < 3) continue; throw e; } // inzwischen anders gespeichert: neu lesen und zusammenführen
+    }
+    sync.last = Date.now();
+    setStatus('ok');
+  } catch (e) {
+    console.warn('Abgleich fehlgeschlagen', e);
+    setStatus(e.status === 401 || e.status === 403 ? 'auth' : e.status === 404 ? 'missing' : 'err', e.detail || e.message);
+  } finally {
+    sync.busy = false;
+    if (sync.again) { sync.again = false; syncNow(); }
+  }
+}
+/* nach jeder Änderung: kurz sammeln, dann abgleichen */
+function syncPush() {
+  if (!sync.cfg) return;
+  setStatus('busy');
+  clearTimeout(sync.timer);
+  sync.timer = setTimeout(syncNow, 1500);
+}
+
+function setStatus(st, detail) {
+  sync.status = st;
+  const el = $('#sync-status'); if (!el) return;
+  const t = {
+    local: ['Nur auf diesem Gerät', 'Kein Repo verbunden: Menü ⋮ → Speicher im GitHub-Repo'],
+    busy: ['Speichere …', 'Abgleich mit dem Repo läuft'],
+    ok: ['Mit Repo abgeglichen', 'Gleicher Stand auf allen Geräten, die mit dem Repo verbunden sind'],
+    err: ['Abgleich gestört', 'Keine Verbindung zu GitHub. Änderungen bleiben auf diesem Gerät und werden nachgeholt.'],
+    auth: ['Token ungültig', 'GitHub lehnt das Token ab: Menü ⋮ → Speicher im GitHub-Repo'],
+    missing: ['Repo nicht gefunden', 'Repo-Name oder Token-Berechtigung prüfen: Menü ⋮ → Speicher im GitHub-Repo'],
+  }[st];
+  el.textContent = t[0]; el.title = t[1] + (detail ? ` (${detail})` : ''); el.className = 'sync ' + st;
+  document.querySelectorAll('.sync-dot').forEach(d => { d.className = 'sync-dot ' + st; d.title = t[0] + ' – antippen für Einstellungen'; });
+}
+
+function ghSettings() {
+  const c = Object.assign({}, GH_DEFAULT, sync.cfg || {});
+  openSheet(`<h3>Speicher im GitHub-Repo</h3>
+    <p class="sheet-text">Die Listen werden als Datei <code>${esc(c.path)}</code> im Branch <code>${esc(c.branch)}</code> des Repos gespeichert.
+      Auf jedem Gerät einmal ein Token eintragen: GitHub → Settings → Developer settings → Fine-grained tokens,
+      nur dieses Repo, Berechtigung „Contents: Read and write“. Das Token bleibt nur in diesem Browser.</p>
+    <div class="field"><label>Besitzer</label><input id="gh-owner" value="${esc(c.owner)}" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label>Repo</label><input id="gh-repo" value="${esc(c.repo)}" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label>Token</label><input id="gh-token" type="password" value="${esc(c.token)}" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></div>
+    <p class="sheet-text" id="gh-msg"></p>
+    <div class="actions">${sync.cfg ? '<button id="gh-off">Trennen</button>' : '<button data-close>Abbrechen</button>'}<button class="primary" id="gh-ok">Verbinden</button></div>`, sh => {
+    const msg = sh.querySelector('#gh-msg');
+    sh.querySelector('#gh-ok').onclick = async () => {
+      const cfg = Object.assign({}, c, { owner: sh.querySelector('#gh-owner').value.trim(), repo: sh.querySelector('#gh-repo').value.trim(), token: sh.querySelector('#gh-token').value.trim() });
+      if (!cfg.owner || !cfg.repo || !cfg.token) { msg.textContent = 'Bitte alle Felder ausfüllen.'; return; }
+      msg.textContent = 'Prüfe Zugang …';
+      const old = sync.cfg; sync.cfg = cfg;
+      try {
+        const repo = await api('');
+        if (!repo) throw Object.assign(new Error('Repo nicht gefunden oder Token ohne Zugriff darauf'), { status: 404 });
+        if (repo.permissions && !repo.permissions.push) throw new Error('Token darf nicht schreiben (Contents: Read and write fehlt)');
+        localStorage.setItem(GHKEY, JSON.stringify(cfg));
+        closeSheet(); toast('Mit dem Repo verbunden'); syncNow();
+      } catch (e) {
+        sync.cfg = old;
+        msg.textContent = e.status === 401 ? 'Token ungültig oder abgelaufen.' : 'Verbindung fehlgeschlagen: ' + (e.detail || e.message);
+      }
+    };
+    const off = sh.querySelector('#gh-off');
+    if (off) off.onclick = () => { localStorage.removeItem(GHKEY); sync.cfg = null; setStatus('local'); closeSheet(); toast('Repo getrennt, Daten bleiben auf diesem Gerät'); };
+  });
+}
+
+/* regelmäßig und beim Zurückkehren zur App abgleichen, damit Änderungen vom anderen Gerät ankommen */
+setInterval(() => { if (sync.cfg && document.visibilityState === 'visible' && Date.now() - sync.last > 25000) syncNow(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (sync.cfg) syncNow(); });
+window.addEventListener('online', () => { if (sync.cfg) syncNow(); });
+
+initBase();
+render();
+setStatus(sync.cfg ? 'busy' : 'local');
+if (sync.cfg) syncNow();
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

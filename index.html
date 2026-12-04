@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b7a5a">
+<title>To Do List</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" aria-label="Listen">
+    <header class="side-head">
+      <div><h1>Meine Listen</h1><span id="sync-status" class="sync local"></span></div>
+      <button class="icon-btn" id="btn-menu" title="Menü" aria-label="Menü">⋮</button>
+    </header>
+    <div class="search-wrap">
+      <input id="global-search" type="search" placeholder="Bekannte Punkte suchen …" autocomplete="off">
+    </div>
+    <ul id="list-nav"></ul>
+    <button id="btn-new-list" class="new-list">＋ Neue Liste</button>
+  </aside>
+
+  <main id="main">
+    <section id="view-list" hidden>
+      <header class="list-head">
+        <button class="icon-btn back" id="btn-back" aria-label="Zurück">←</button>
+        <h2 id="list-title" title="Zum Umbenennen tippen"></h2>
+        <button class="sync-dot local" id="btn-sync" aria-label="Speicherstatus"></button>
+        <button class="icon-btn" id="btn-list-menu" aria-label="Listenmenü">⋮</button>
+      </header>
+      <div class="list-body">
+        <ul id="open-items" class="items"></ul>
+        <button id="done-toggle" class="done-toggle" hidden><span class="chev">▶</span> Erledigt <span id="done-count"></span></button>
+        <ul id="done-items" class="items done" hidden></ul>
+        <div class="spacer"></div>
+      </div>
+      <form id="add-form" class="add-bar" autocomplete="off">
+        <div id="suggest" class="suggest" hidden></div>
+        <div class="add-row">
+          <span class="plus">＋</span>
+          <input id="add-input" placeholder="Punkt hinzufügen" enterkeyhint="done">
+          <button type="submit" class="add-btn" aria-label="Hinzufügen">↵</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-empty" class="empty-view">
+      <p>Wähle links eine Liste oder lege eine neue an.</p>
+    </section>
+
+    <section id="view-search" hidden>
+      <header class="list-head">
+        <button class="icon-btn back" id="btn-search-back" aria-label="Zurück">←</button>
+        <h2>Suche</h2>
+      </header>
+      <div class="list-body">
+        <p class="hint" id="search-hint"></p>
+        <ul id="search-results" class="results"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="sheet-backdrop" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
