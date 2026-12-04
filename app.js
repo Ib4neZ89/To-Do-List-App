@@ -69,10 +69,11 @@ function guessCat(title, hasSubs) {
   return best || 'sonstiges';
 }
 const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? it.cat : guessCat(it.title, it.subs && it.subs.length);
+const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? k.cat : guessCat(k.title, k.subs && k.subs.length);
 
 /* ---------- Daten ---------- */
 let state = load();
-const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')) };
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), doneAll: localStorage.getItem('todo-ui-doneall') !== '0' };
 const saveCatOpen = () => localStorage.setItem('todo-ui-cats', JSON.stringify([...ui.catOpen]));
 let undoSnap = null, toastTimer = null;
 
@@ -238,43 +239,89 @@ function renderList() {
   // Fokus im Unterpunkt-Feld über das Neuzeichnen retten
   const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.subadd;
   $('#open-items').innerHTML = open.map(itemHtml).join('');
-  $('#done-toggle').hidden = !done.length;
+  const cat = ui.doneAll ? catalogFor(items) : [];
+  $('#done-toggle').hidden = !done.length && !cat.length;
   $('#done-toggle').classList.toggle('open', ui.showDone);
-  $('#done-count').textContent = done.length;
+  $('#done-count').textContent = done.length + (cat.length ? ` · Katalog ${cat.length}` : '');
+  const flt = $('#done-filter');
+  flt.hidden = $('#done-toggle').hidden || !ui.showDone;
+  flt.classList.toggle('on', !ui.doneAll);
+  flt.innerHTML = ui.doneAll ? '⚲ Filter: alle Punkte' : '⚲ Filter: nur diese Liste ✕';
+  flt.title = ui.doneAll ? 'Nur in dieser Liste erledigte Punkte zeigen' : 'Wieder alle bekannten Punkte zeigen';
   $('#done-items').hidden = !ui.showDone;
-  $('#done-items').innerHTML = ui.showDone ? doneTreeHtml(done) : '';
+  $('#done-items').innerHTML = ui.showDone ? doneTreeHtml(done, cat) : '';
   if (f) { const el = document.querySelector(`[data-subadd="${f}"]`); if (el) el.focus(); }
   renderNav();
   updateDatalist();
 }
 
 
-/* Erledigt-Bereich: Rubriken als aufklappbare Gruppen (Untergruppen ebenso), Punkte darin */
-function doneTreeHtml(done) {
-  const by = {};
+/* Katalog: alle bekannten Punkte (keine Zutaten), die nicht schon in dieser Liste stehen */
+function catalogFor(items) {
+  const have = new Set(items.map(i => norm(i.title)));
+  return Object.entries(state.known).filter(([k, v]) => !v.sub && !have.has(k))
+    .map(([k, v]) => ({ key: k, k: v }))
+    .sort((a, b) => a.k.title.localeCompare(b.k.title, 'de'));
+}
+function knownHtml(e) {
+  const n = (e.k.subs || []).length;
+  return `<li class="item known" data-k="${esc(e.key)}"><div class="row">
+    <button class="check add" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
+    <div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${n ? `<div class="meta">${n} Unterpunkte</div>` : ''}</div>
+    <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
+}
+
+/* Erledigt-Bereich: Rubriken als aufklappbare Gruppen (Untergruppen ebenso);
+   zuerst die in dieser Liste erledigten Punkte, danach (Filter „alle“) der übrige Katalog */
+function doneTreeHtml(done, cat) {
+  const by = {}, byK = {};
   done.forEach(it => { const c = itemCat(it); (by[c] = by[c] || []).push(it); });
-  const count = c => (by[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
+  (cat || []).forEach(e => { const c = knownCat(e.k); (byK[c] = byK[c] || []).push(e); });
+  const count = c => (by[c.id] || []).length + (byK[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
   const group = (c, level) => {
     const n = count(c); if (!n) return '';
     const open = ui.catOpen.has(c.id);
-    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).map(itemHtml).join('') : '';
+    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).map(itemHtml).join('') + (byK[c.id] || []).map(knownHtml).join('') : '';
     return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${c.id}" aria-expanded="${open}">
       <span class="chev">${open ? '▾' : '▸'}</span>${c.icon ? `<span class="gi">${c.icon}</span>` : ''}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
       ${open ? `<ul class="grp-body">${inner}</ul>` : ''}</li>`;
   };
   return CATS.map(c => group(c, 1)).join('');
 }
-function catPicker(it) {
-  const cur = itemCat(it);
+function catPicker(it, known) {
+  const title = it ? it.title : known.title;
+  const cur = it ? itemCat(it) : knownCat(known);
   const opt = (c, lvl) => `<button class="opt cat-opt ${c.id === cur ? 'sel' : ''}" style="padding-left:${20 + (lvl - 1) * 22}px" data-setcat="${c.id}">${c.icon || '·'} ${esc(c.name)}${c.id === cur ? ' ✓' : ''}</button>` + (c.children || []).map(x => opt(x, lvl + 1)).join('');
-  openSheet(`<h3>Rubrik für „${esc(it.title)}“</h3>${CATS.map(c => opt(c, 1)).join('')}`, sh => {
+  openSheet(`<h3>Rubrik für „${esc(title)}“</h3>${CATS.map(c => opt(c, 1)).join('')}`, sh => {
     sh.querySelectorAll('[data-setcat]').forEach(b => b.onclick = () => {
       snapshot();
-      it.cat = b.dataset.setcat;
-      const k = state.known[norm(it.title)]; if (k) k.cat = it.cat; // gilt auch beim nächsten Eintragen
+      const cat = b.dataset.setcat;
+      if (it) it.cat = cat;
+      const k = known || state.known[norm(title)]; if (k) k.cat = cat; // gilt auch beim nächsten Eintragen
       save(); closeSheet(); render();
-      toast(`„${it.title}“ → ${catName(it.cat)}`);
+      toast(`„${title}“ → ${catName(cat)}`);
     });
+  });
+}
+function adoptKnown(key) {
+  const k = state.known[key]; if (!k) return;
+  addItem(k.title, k.subs && k.subs.length ? k.subs : null);
+  toast(`„${k.title}“ in die Liste übernommen`, true);
+}
+function knownMenu(key) {
+  const k = state.known[key]; if (!k) return;
+  const where = state.items.filter(i => norm(i.title) === key).map(i => listById(i.listId)).filter(Boolean);
+  openSheet(`<h3>${esc(k.title)}</h3>
+    <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count || 1}× verwendet${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
+    <button class="opt" data-a="adopt">＋ In diese Liste übernehmen</button>
+    <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(knownCat(k)))}</button>
+    <button class="opt danger" data-a="forget">🗑️ Aus dem Katalog entfernen</button>`, sh => {
+    sh.querySelector('[data-a=adopt]').onclick = () => { closeSheet(); adoptKnown(key); };
+    sh.querySelector('[data-a=cat]').onclick = () => catPicker(null, k);
+    sh.querySelector('[data-a=forget]').onclick = () => {
+      closeSheet(); snapshot(); delete state.known[key]; save(); render();
+      toast(`„${k.title}“ aus dem Katalog entfernt`, true);
+    };
   });
 }
 
@@ -545,6 +592,7 @@ $('#list-title').onclick = () => { const l = listById(ui.list); if (l) listEdito
 $('#btn-back').onclick = () => { ui.view = 'home'; render(); };
 $('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view = ui.list ? 'list' : 'home'; render(); };
 $('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
+$('#done-filter').onclick = () => { ui.doneAll = !ui.doneAll; localStorage.setItem('todo-ui-doneall', ui.doneAll ? '1' : '0'); renderList(); };
 
 function onItemsClick(e) {
   const g = e.target.closest('[data-cat]');
@@ -552,6 +600,7 @@ function onItemsClick(e) {
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   e.stopPropagation();
   const li = btn.closest('.item'); const id = li && li.dataset.id;
+  if (li && li.dataset.k !== undefined) { if (btn.dataset.act === 'kmenu') knownMenu(li.dataset.k); else adoptKnown(li.dataset.k); return; }
   switch (btn.dataset.act) {
     case 'toggle': toggleItem(id); break;
     case 'expand': toggleExpand(id); break;
