@@ -175,3 +175,5 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .subitem .ico{width:26px;font-size:18px}
 .done .ico:not(.svg){opacity:.55}
 .done .ico.dim{opacity:.25}
+.ico.svg svg.pic{width:26px;height:26px}
+.subitem .ico.svg svg.pic{width:22px;height:22px}

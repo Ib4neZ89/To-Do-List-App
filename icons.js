@@ -25,7 +25,16 @@ function cylinder(t, x) {
     <rect x="${x}" y="${top + nub + band - 1.4}" width="${b.w}" height="1.4" fill="#e0a92b"/>
     <rect x="${x + b.w * 0.14}" y="${top + nub + 1}" width="${b.w * 0.14}" height="${b.h - nub - 2}" rx="0.7" fill="#fff" opacity=".28"/>`;
 }
+function pic(inner) { return `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`; }
 const SVG_ICONS = {
+  // Turnbox: kleine Kunststoffkiste mit Utensilien zum Zigarettendrehen
+  turnbox: () => pic(`<rect x="3" y="10" width="18" height="10" rx="2" fill="#4f7fd0"/><rect x="2.5" y="7" width="19" height="4" rx="1.5" fill="#79a2e6"/>
+    <rect x="12" y="3.2" width="8" height="2.6" rx="1" fill="#fff" stroke="#9aa3a8" stroke-width=".6" transform="rotate(-15 16 4.5)"/><rect x="18.3" y="2.2" width="2" height="2.6" rx=".6" fill="#e08a3c" transform="rotate(-15 16 4.5)"/>
+    <rect x="9" y="13" width="6" height="2" rx="1" fill="#dbe7fb"/>`),
+  // Kimme: kleine Leiste mit V-Nut, in der beim Drehen das Blättchen liegt (Stirnansicht)
+  kimme: () => pic(`<path d="M2.5 9h5.5l4 6 4-6h5.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" fill="#c9965c" stroke="#8a5a2b" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M7.2 7.6 12 14.2l4.8-6.6" fill="none" stroke="#8d969b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.2 7.6 12 14.2l4.8-6.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`),
   AA: () => svgWrap(cylinder('AA', (28 - BAT.AA.w) / 2)),
   AAA: () => svgWrap(cylinder('AAA', (28 - BAT.AAA.w) / 2)),
   C: () => svgWrap(cylinder('C', (28 - BAT.C.w) / 2)),
@@ -42,6 +51,8 @@ const SVG_ICONS = {
     <text x="14" y="49.5" font-size="11" font-weight="700" fill="#6b7176" text-anchor="middle" font-family="sans-serif">+</text>`),
 };
 const SVG_RULES = [
+  { re: /turnbox|drehbox|stopfbox/i, icon: 'turnbox', name: 'Turnbox – Kunststoffkiste mit Drehzubehör' },
+  { re: /\bkimme/i, icon: 'kimme', name: 'Kimme – Leiste mit V-Nut als Ablage für das Blättchen beim Drehen' },
   { re: /\b(AAA|micro|LR03)\b/i, icon: 'AAA', name: BAT.AAA.name + ' · Ø 10,5 × 44,5 mm' },
   { re: /\b(AA|mignon|LR6)\b/i, icon: 'AA', name: BAT.AA.name + ' · Ø 14,5 × 50,5 mm' },
   { re: /knopfzelle|\bCR ?\d{4}\b|\bLR ?44\b/i, icon: 'knopf', name: 'Knopfzelle (z. B. CR2032) · Ø 20 × 3,2 mm' },
