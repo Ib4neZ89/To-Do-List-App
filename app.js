@@ -84,7 +84,7 @@ const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? k.cat : guessCat(k.title, k.
 
 /* ---------- Daten ---------- */
 let state = load();
-const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), doneAll: localStorage.getItem('todo-ui-doneall') !== '0' };
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), showMenu: false, menuList: localStorage.getItem('todo-ui-menulist') || '' };
 const saveCatOpen = () => localStorage.setItem('todo-ui-cats', JSON.stringify([...ui.catOpen]));
 let undoSnap = null, toastTimer = null;
 
@@ -121,6 +121,12 @@ function remember(title, subs, isSub) {
   if (subs && subs.length) e.subs = subs.slice();
   state.known[k] = e;
 }
+/* in welchen Listen ein Punkt schon vorkam (bleibt auch nach dem Löschen erhalten) */
+function noteList(title, listId) {
+  const k = state.known[norm(title)]; if (!k || !listId) return;
+  k.lists = k.lists || [];
+  if (!k.lists.includes(listId)) k.lists.push(listId);
+}
 function rememberSubs(item) {
   const k = norm(item.title), e = state.known[k];
   if (e) e.subs = item.subs.map(s => s.title);
@@ -136,6 +142,7 @@ function addItem(title, subTitles) {
   state.items.push(it);
   remember(title, subTitles);
   state.known[norm(title)].cat = it.cat;
+  noteList(title, ui.list);
   save(); renderList();
   scrollToItem(it.id);
 }
@@ -250,50 +257,68 @@ function renderList() {
   // Fokus im Unterpunkt-Feld über das Neuzeichnen retten
   const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.subadd;
   $('#open-items').innerHTML = open.map(itemHtml).join('');
-  const cat = ui.doneAll ? catalogFor(items) : [];
-  $('#done-toggle').hidden = !done.length && !cat.length;
+  $('#done-toggle').hidden = !done.length;
   $('#done-toggle').classList.toggle('open', ui.showDone);
-  $('#done-count').textContent = done.length + (cat.length ? ` · Katalog ${cat.length}` : '');
-  const flt = $('#done-filter');
-  flt.hidden = $('#done-toggle').hidden || !ui.showDone;
-  flt.classList.toggle('on', !ui.doneAll);
-  flt.innerHTML = ui.doneAll ? '⚲ Filter: alle Punkte' : '⚲ Filter: nur diese Liste ✕';
-  flt.title = ui.doneAll ? 'Nur in dieser Liste erledigte Punkte zeigen' : 'Wieder alle bekannten Punkte zeigen';
+  $('#done-count').textContent = done.length;
   $('#done-items').hidden = !ui.showDone;
-  $('#done-items').innerHTML = ui.showDone ? doneTreeHtml(done, cat) : '';
+  $('#done-items').innerHTML = ui.showDone ? treeHtml(done.map(it => ({ cat: itemCat(it), html: itemHtml(it) })), '') : '';
+  renderMenu(items);
   if (f) { const el = document.querySelector(`[data-subadd="${f}"]`); if (el) el.focus(); }
   renderNav();
   updateDatalist();
 }
 
 
-/* Katalog: alle bekannten Punkte (keine Zutaten), die nicht schon in dieser Liste stehen */
-function catalogFor(items) {
-  const have = new Set(items.map(i => norm(i.title)));
-  return Object.entries(state.known).filter(([k, v]) => !v.sub && !have.has(k))
+/* Katalog („Menü“): alle bekannten Punkte (ohne Zutaten) in allen Rubriken.
+   Filter nach Liste: nur Punkte, die in dieser Liste schon vorkamen oder gerade stehen (offen oder erledigt). */
+function listsOfKey() {
+  const m = {};
+  state.items.forEach(i => { const k = norm(i.title); (m[k] = m[k] || new Set()).add(i.listId); });
+  Object.entries(state.known).forEach(([k, v]) => (v.lists || []).forEach(l => (m[k] = m[k] || new Set()).add(l)));
+  return m;
+}
+function catalog(filterList) {
+  const lk = filterList ? listsOfKey() : null;
+  return Object.entries(state.known)
+    .filter(([k, v]) => !v.sub && (!lk || (lk[k] && lk[k].has(filterList))))
     .map(([k, v]) => ({ key: k, k: v }))
     .sort((a, b) => a.k.title.localeCompare(b.k.title, 'de'));
 }
-function knownHtml(e) {
+function knownHtml(e, here) {
   const n = (e.k.subs || []).length;
-  return `<li class="item known" data-k="${esc(e.key)}"><div class="row">
-    <button class="check add" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
-    <div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${n ? `<div class="meta">${n} Unterpunkte</div>` : ''}</div>
+  const st = here ? (here.done ? 'erledigt in dieser Liste' : 'steht offen in dieser Liste') : '';
+  const meta = [n ? `${n} Unterpunkte` : '', st].filter(Boolean).join(' · ');
+  return `<li class="item known ${here && !here.done ? 'here' : ''}" data-k="${esc(e.key)}"><div class="row">
+    <button class="check add ${here && !here.done ? 'on' : ''}" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
+    <div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
     <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
 }
+function renderMenu(items) {
+  if (ui.menuList && !listById(ui.menuList)) ui.menuList = '';
+  const all = catalog('');
+  const entries = ui.menuList ? catalog(ui.menuList) : all;
+  const tg = $('#menu-toggle'), sel = $('#menu-filter');
+  tg.hidden = !all.length;
+  tg.classList.toggle('open', ui.showMenu);
+  $('#menu-count').textContent = entries.length + (ui.menuList ? ` von ${all.length}` : '');
+  sel.hidden = tg.hidden || !ui.showMenu;
+  sel.innerHTML = `<option value="">Alle Listen</option>` + state.lists.map(l => `<option value="${l.id}" ${l.id === ui.menuList ? 'selected' : ''}>${esc((l.emoji ? l.emoji + ' ' : '') + l.name)}</option>`).join('');
+  sel.classList.toggle('on', !!ui.menuList);
+  const here = {}; items.forEach(i => { const k = norm(i.title); if (!here[k] || !i.done) here[k] = i; });
+  $('#menu-items').hidden = !ui.showMenu;
+  $('#menu-items').innerHTML = ui.showMenu ? (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: knownHtml(e, here[e.key]) })), 'm:') || '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>') : '';
+}
 
-/* Erledigt-Bereich: Rubriken als aufklappbare Gruppen (Untergruppen ebenso);
-   zuerst die in dieser Liste erledigten Punkte, danach (Filter „alle“) der übrige Katalog */
-function doneTreeHtml(done, cat) {
-  const by = {}, byK = {};
-  done.forEach(it => { const c = itemCat(it); (by[c] = by[c] || []).push(it); });
-  (cat || []).forEach(e => { const c = knownCat(e.k); (byK[c] = byK[c] || []).push(e); });
-  const count = c => (by[c.id] || []).length + (byK[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
+/* Rubriken als aufklappbare Gruppen (Untergruppen ebenso); prefix trennt den Auf-/Zu-Zustand von Erledigt und Katalog */
+function treeHtml(entries, prefix) {
+  const by = {};
+  entries.forEach(e => (by[e.cat] = by[e.cat] || []).push(e.html));
+  const count = c => (by[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
   const group = (c, level) => {
     const n = count(c); if (!n) return '';
-    const open = ui.catOpen.has(c.id);
-    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).map(itemHtml).join('') + (byK[c.id] || []).map(knownHtml).join('') : '';
-    return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${c.id}" aria-expanded="${open}">
+    const id = prefix + c.id, open = ui.catOpen.has(id);
+    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).join('') : '';
+    return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${id}" aria-expanded="${open}">
       <span class="chev">${open ? '▾' : '▸'}</span>${c.icon ? `<span class="gi">${c.icon}</span>` : ''}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
       ${open ? `<ul class="grp-body">${inner}</ul>` : ''}</li>`;
   };
@@ -316,6 +341,10 @@ function catPicker(it, known) {
 }
 function adoptKnown(key) {
   const k = state.known[key]; if (!k) return;
+  const same = itemsOf(ui.list).filter(i => norm(i.title) === key);
+  const open = same.find(i => !i.done);
+  if (open) { scrollToItem(open.id); toast(`„${k.title}“ steht schon offen in der Liste`); return; }
+  if (same.length) return reopenItem(same[0]);
   addItem(k.title, k.subs && k.subs.length ? k.subs : null);
   toast(`„${k.title}“ in die Liste übernommen`, true);
 }
@@ -526,7 +555,7 @@ function itemMenu(id) {
     sh.querySelector('[data-a=subs]').onclick = () => { toggleExpand(id); closeSheet(); };
     sh.querySelector('[data-a=cat]').onclick = () => catPicker(it);
     sh.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
-      snapshot(); it.listId = b.dataset.move; save(); closeSheet(); render();
+      snapshot(); it.listId = b.dataset.move; noteList(it.title, it.listId); save(); closeSheet(); render();
       toast(`Verschoben nach „${listById(b.dataset.move).name}“`, true);
     });
     sh.querySelector('[data-a=del]').onclick = () => { closeSheet(); deleteItem(id); };
@@ -603,7 +632,8 @@ $('#list-title').onclick = () => { const l = listById(ui.list); if (l) listEdito
 $('#btn-back').onclick = () => { ui.view = 'home'; render(); };
 $('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view = ui.list ? 'list' : 'home'; render(); };
 $('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
-$('#done-filter').onclick = () => { ui.doneAll = !ui.doneAll; localStorage.setItem('todo-ui-doneall', ui.doneAll ? '1' : '0'); renderList(); };
+$('#menu-toggle').onclick = () => { ui.showMenu = !ui.showMenu; renderList(); };
+$('#menu-filter').onchange = e => { ui.menuList = e.target.value; localStorage.setItem('todo-ui-menulist', ui.menuList); renderList(); };
 
 function onItemsClick(e) {
   const g = e.target.closest('[data-cat]');
@@ -623,6 +653,7 @@ function onItemsClick(e) {
 }
 $('#open-items').addEventListener('click', onItemsClick);
 $('#done-items').addEventListener('click', onItemsClick);
+$('#menu-items').addEventListener('click', onItemsClick);
 function onSubKey(e) {
   const inp = e.target; if (!inp.dataset || !inp.dataset.subadd) return;
   if (e.key === 'Enter') { e.preventDefault(); const v = inp.value; inp.value = ''; addSub(inp.dataset.subadd, v); }

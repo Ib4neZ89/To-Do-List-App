@@ -34,11 +34,13 @@
       </header>
       <div class="list-body">
         <ul id="open-items" class="items"></ul>
-        <div class="done-bar">
-          <button id="done-toggle" class="done-toggle" hidden><span class="chev">▶</span> Erledigt <span id="done-count"></span></button>
-          <button id="done-filter" class="done-filter" hidden></button>
-        </div>
+        <button id="done-toggle" class="done-toggle" hidden><span class="chev">▶</span> Erledigt <span id="done-count"></span></button>
         <ul id="done-items" class="items done" hidden></ul>
+        <div class="menu-bar">
+          <button id="menu-toggle" class="done-toggle" hidden><span class="chev">▶</span> 📖 Katalog <span id="menu-count"></span></button>
+          <select id="menu-filter" class="menu-filter" aria-label="Katalog nach Liste filtern" hidden></select>
+        </div>
+        <ul id="menu-items" class="items menu" hidden></ul>
         <div class="spacer"></div>
       </div>
       <form id="add-form" class="add-bar" autocomplete="off">

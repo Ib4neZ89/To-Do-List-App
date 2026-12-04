@@ -153,13 +153,17 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 #sheet .cat-opt.sel{background:var(--accent-soft);font-weight:600}
 
 /* Katalog bekannter Punkte im Erledigt-Bereich, Filter */
-.done-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.done-filter{margin-left:auto;color:#fff;font-size:14px;padding:7px 12px;border-radius:16px;background:rgba(255,255,255,.14)}
-.done-filter:hover{background:rgba(255,255,255,.24)}
-.done-filter.on{background:#fff;color:var(--accent-dark);font-weight:600}
+.menu-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;border-top:1px solid rgba(255,255,255,.25);padding-top:4px}
+.menu-filter{margin-left:auto;color:#fff;font-size:14px;padding:7px 10px;border-radius:16px;border:0;background:rgba(255,255,255,.16);max-width:60%}
+.menu-filter option{color:#222}
+.menu-filter.on{background:#fff;color:var(--accent-dark);font-weight:600}
+.menu-empty{color:#fff;opacity:.85;padding:8px 6px;list-style:none}
+.item.known.here{opacity:.75}
 .item.known{background:rgba(255,255,255,.82)}
-.done .item.known .label .t{text-decoration:none;color:var(--fg)}
+.item.known .label .t{color:var(--fg)}
 .item.known .meta{font-size:13px;color:var(--muted);margin-top:2px}
 .check.add i{border-style:dashed;color:var(--accent);font-size:18px}
 .check.add i::after{content:"+"}
 .check.add:hover i{background:var(--accent-soft);border-style:solid}
+.check.add.on i{border-style:solid;background:var(--accent);color:#fff}
+.check.add.on i::after{content:"✓"}
