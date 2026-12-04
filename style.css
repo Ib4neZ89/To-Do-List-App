@@ -131,3 +131,23 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
   .back{display:grid!important}
   #view-empty{display:none!important}
 }
+
+/* Unterpunkte auf-/zuklappen */
+.subs-toggle{display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:3px 8px 3px 6px;border-radius:12px;background:var(--accent-soft);color:var(--accent-dark);font-size:13px}
+.subs-toggle:hover{background:#cfe9db}
+.subs-toggle .chev{font-size:11px}
+.sub-collapse{display:flex;justify-content:center;padding:6px 0 2px}
+.sub-collapse button{color:var(--accent-dark);font-size:14px;font-weight:600;padding:8px 16px;border-radius:16px;background:var(--accent-soft)}
+
+/* Rubriken im Erledigt-Bereich */
+.grp{list-style:none;margin:0 0 6px}
+.grp-head{display:flex;align-items:center;gap:8px;width:100%;text-align:left;color:#fff;padding:10px 12px;border-radius:var(--radius);background:rgba(255,255,255,.14);font-weight:600;font-size:16px;min-height:46px}
+.grp-head:hover{background:rgba(255,255,255,.22)}
+.grp-head .chev{width:14px;font-size:12px}
+.grp-head .gn{flex:1}
+.grp-head .gc{font-weight:400;opacity:.85;font-size:14px}
+.grp-body{list-style:none;margin:6px 0 0;padding:0}
+.grp.lvl2{margin-left:14px}
+.grp.lvl2 .grp-head{background:rgba(255,255,255,.09);font-size:15px;min-height:42px}
+.grp.lvl1>.grp-body>.item,.grp.lvl2>.grp-body>.item{margin-left:14px}
+#sheet .cat-opt.sel{background:var(--accent-soft);font-weight:600}

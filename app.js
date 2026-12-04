@@ -11,9 +11,69 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+/* ---------- Rubriken ----------
+   Fester Baum (bis 3 Ebenen inkl. der Punkte selbst, z. B. Lebensmittel > Rezepte > Bolognese).
+   Jeder Punkt trägt „cat“ (id der Rubrik); bekannte Punkte merken sich ihre Rubrik für das nächste Mal. */
+const CATS = [
+  { id: 'lm', name: 'Lebensmittel', icon: '🍽️', children: [
+    { id: 'lm/rezepte', name: 'Rezepte' },
+    { id: 'lm/gemuese', name: 'Gemüse' },
+    { id: 'lm/obst', name: 'Obst' },
+    { id: 'lm/milch', name: 'Milchprodukte & Eier' },
+    { id: 'lm/aufschnitt', name: 'Aufschnitt & Käse' },
+    { id: 'lm/fleisch', name: 'Fleisch & Fisch' },
+    { id: 'lm/streich', name: 'Streichgut' },
+    { id: 'lm/brot', name: 'Brot & Backwaren' },
+    { id: 'lm/vorrat', name: 'Nudeln, Reis & Vorrat' },
+    { id: 'lm/suess', name: 'Süßes & Snacks' },
+  ] },
+  { id: 'getraenke', name: 'Getränke', icon: '🥤' },
+  { id: 'drogerie', name: 'Drogerie & Haushalt', icon: '🧴', children: [
+    { id: 'drogerie/pflege', name: 'Körperpflege' },
+    { id: 'drogerie/haushalt', name: 'Haushalt & Putzen' },
+  ] },
+  { id: 'baumarkt', name: 'Baumarkt & Werkzeug', icon: '🛠️' },
+  { id: 'elektro', name: 'Elektrogeräte', icon: '🔌' },
+  { id: 'sonstiges', name: 'Sonstiges', icon: '📦' },
+];
+const CAT_BY_ID = {};
+(function walk(list, parent) { list.forEach(c => { c.parent = parent; CAT_BY_ID[c.id] = c; if (c.children) walk(c.children, c); }); })(CATS, null);
+const catName = id => { const c = CAT_BY_ID[id]; return c ? (c.parent ? c.parent.name + ' › ' : '') + c.name : 'Sonstiges'; };
+/* Stichwörter für die automatische Zuordnung neuer Punkte (Teilwort, klein geschrieben) */
+const CAT_WORDS = {
+  'lm/gemuese': ['tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'salat', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'mais', 'erbse', 'bohne', 'rucola', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado'],
+  'lm/obst': ['apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst'],
+  'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'butter', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne'],
+  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'leberwurst', 'camembert', 'frischkäse'],
+  'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'thunfisch', 'garnele', 'bratwurst', 'würstchen', 'geschnetzeltes'],
+  'lm/streich': ['nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'margarine', 'aufstrich', 'erdnussbutter'],
+  'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla'],
+  'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'gewürz', 'öl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'dose', 'konserve', 'passierte', 'tomatenmark', 'ketchup', 'senf', 'mayo', 'gnocchi', 'klöße', 'suppe', 'tkp', 'tiefkühl', 'pizza', 'müsli', 'cornflakes', 'haferflocken', 'linsen', 'stärke', 'backpulver', 'hefe'],
+  'lm/suess': ['süß', 'schoko', 'chips', 'snack', 'keks', 'gummibär', 'bonbon', 'streusel', 'colakracher', 'eis', 'nüsse', 'flips', 'salzstangen'],
+  'getraenke': ['apfelsaft', 'orangensaft', 'multivitaminsaft', 'traubensaft', 'wasser', 'cola', 'fanta', 'sprite', 'spezi', 'bier', 'wein', 'sekt', 'saft', 'tee', 'kaffee', 'limo', 'gin', 'tonic', 'whisky', 'vodka', 'schorle', 'eistee', 'energy'],
+  'drogerie/pflege': ['deo', 'dusch', 'shampoo', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'tampon', 'binden', 'pflaster', 'sonnencreme', 'lotion'],
+  'drogerie/haushalt': ['klopapier', 'toilettenpapier', 'küchenrolle', 'reiniger', 'spüli', 'spülmittel', 'tabs', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'waschmittel', 'weichspüler', 'wc', 'schwamm', 'lappen', 'batterie', 'reinigungstücher', 'kerze'],
+  'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack'],
+  'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher'],
+};
+function guessCat(title, hasSubs) {
+  const known = state && state.known[norm(title)];
+  if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat;
+  if (hasSubs) return 'lm/rezepte';
+  const t = ' ' + norm(title) + ' ';
+  let best = null, bestLen = 0;
+  Object.entries(CAT_WORDS).forEach(([cat, words]) => words.forEach(w => {
+    const hit = w.length <= 3 ? new RegExp('[^a-zäöüß]' + w).test(t) : t.includes(w); // kurze Wörter nur am Wortanfang
+    if (hit && w.length > bestLen) { best = cat; bestLen = w.length; }
+  }));
+  return best || 'sonstiges';
+}
+const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? it.cat : guessCat(it.title, it.subs && it.subs.length);
+
 /* ---------- Daten ---------- */
 let state = load();
-const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [] };
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')) };
+const saveCatOpen = () => localStorage.setItem('todo-ui-cats', JSON.stringify([...ui.catOpen]));
 let undoSnap = null, toastTimer = null;
 
 function load() {
@@ -60,9 +120,10 @@ function addItem(title, subTitles) {
   if (!title || !ui.list) return;
   snapshot();
   const subs = (subTitles || []).map(t => ({ id: uid(), title: t, done: false }));
-  const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs };
+  const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs, cat: guessCat(title, subs.length) };
   state.items.push(it);
   remember(title, subTitles);
+  state.known[norm(title)].cat = it.cat;
   save(); renderList();
   scrollToItem(it.id);
 }
@@ -156,11 +217,12 @@ function itemHtml(it) {
         <span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
       <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
+      ${n ? `<li class="sub-collapse"><button data-act="expand">▴ Einklappen</button></li>` : ''}
     </ul>` : '';
   return `<li class="item ${open ? 'open' : ''}" data-id="${it.id}">
     <div class="row">
       <button class="check ${it.done ? 'on' : ''} ${part ? 'part' : ''}" style="${part ? `--p:${Math.round(d / n * 100)}%` : ''}" data-act="toggle" aria-label="${it.done ? 'Als offen markieren' : 'Abhaken'}"><i></i></button>
-      <div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<div class="sub">${d} von ${n}</div>` : ''}</div>
+      <div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<button class="subs-toggle" data-act="expand" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span> ${it.done ? `${n} Unterpunkte` : `${d} von ${n} erledigt`}${open ? '' : ' · ausklappen'}</button>` : ''}</div>
       <button class="star ${it.star ? 'on' : ''}" data-act="star" aria-label="Wichtig">${it.star ? '★' : '☆'}</button>
       <button class="more" data-act="menu" aria-label="Mehr">⋮</button>
     </div>${subsHtml}</li>`;
@@ -180,10 +242,40 @@ function renderList() {
   $('#done-toggle').classList.toggle('open', ui.showDone);
   $('#done-count').textContent = done.length;
   $('#done-items').hidden = !ui.showDone;
-  $('#done-items').innerHTML = ui.showDone ? done.map(itemHtml).join('') : '';
+  $('#done-items').innerHTML = ui.showDone ? doneTreeHtml(done) : '';
   if (f) { const el = document.querySelector(`[data-subadd="${f}"]`); if (el) el.focus(); }
   renderNav();
   updateDatalist();
+}
+
+
+/* Erledigt-Bereich: Rubriken als aufklappbare Gruppen (Untergruppen ebenso), Punkte darin */
+function doneTreeHtml(done) {
+  const by = {};
+  done.forEach(it => { const c = itemCat(it); (by[c] = by[c] || []).push(it); });
+  const count = c => (by[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
+  const group = (c, level) => {
+    const n = count(c); if (!n) return '';
+    const open = ui.catOpen.has(c.id);
+    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).map(itemHtml).join('') : '';
+    return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${c.id}" aria-expanded="${open}">
+      <span class="chev">${open ? '▾' : '▸'}</span>${c.icon ? `<span class="gi">${c.icon}</span>` : ''}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
+      ${open ? `<ul class="grp-body">${inner}</ul>` : ''}</li>`;
+  };
+  return CATS.map(c => group(c, 1)).join('');
+}
+function catPicker(it) {
+  const cur = itemCat(it);
+  const opt = (c, lvl) => `<button class="opt cat-opt ${c.id === cur ? 'sel' : ''}" style="padding-left:${20 + (lvl - 1) * 22}px" data-setcat="${c.id}">${c.icon || '·'} ${esc(c.name)}${c.id === cur ? ' ✓' : ''}</button>` + (c.children || []).map(x => opt(x, lvl + 1)).join('');
+  openSheet(`<h3>Rubrik für „${esc(it.title)}“</h3>${CATS.map(c => opt(c, 1)).join('')}`, sh => {
+    sh.querySelectorAll('[data-setcat]').forEach(b => b.onclick = () => {
+      snapshot();
+      it.cat = b.dataset.setcat;
+      const k = state.known[norm(it.title)]; if (k) k.cat = it.cat; // gilt auch beim nächsten Eintragen
+      save(); closeSheet(); render();
+      toast(`„${it.title}“ → ${catName(it.cat)}`);
+    });
+  });
 }
 
 function scrollToItem(id) {
@@ -363,6 +455,7 @@ function itemMenu(id) {
     <div class="field"><input id="sh-title" value="${esc(it.title)}" maxlength="200"></div>
     <div class="actions"><button class="primary" id="sh-save">Umbenennen</button></div>
     <button class="opt" data-a="subs">☰ Unterpunkte ${ui.expanded.has(id) ? 'ausblenden' : 'anzeigen / hinzufügen'}</button>
+    <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(itemCat(it)))}</button>
     ${others.map(l => `<button class="opt" data-move="${l.id}">➜ Verschieben nach ${esc(l.emoji || '')} ${esc(l.name)}</button>`).join('')}
     <button class="opt danger" data-a="del">🗑️ Löschen</button>`, sh => {
     const inp = sh.querySelector('#sh-title');
@@ -373,6 +466,7 @@ function itemMenu(id) {
     sh.querySelector('#sh-save').onclick = ren;
     inp.onkeydown = e => { if (e.key === 'Enter') ren(); };
     sh.querySelector('[data-a=subs]').onclick = () => { toggleExpand(id); closeSheet(); };
+    sh.querySelector('[data-a=cat]').onclick = () => catPicker(it);
     sh.querySelectorAll('[data-move]').forEach(b => b.onclick = () => {
       snapshot(); it.listId = b.dataset.move; save(); closeSheet(); render();
       toast(`Verschoben nach „${listById(b.dataset.move).name}“`, true);
@@ -453,7 +547,10 @@ $('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view 
 $('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
 
 function onItemsClick(e) {
+  const g = e.target.closest('[data-cat]');
+  if (g) { const id = g.dataset.cat; if (ui.catOpen.has(id)) ui.catOpen.delete(id); else ui.catOpen.add(id); saveCatOpen(); renderList(); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
+  e.stopPropagation();
   const li = btn.closest('.item'); const id = li && li.dataset.id;
   switch (btn.dataset.act) {
     case 'toggle': toggleItem(id); break;
