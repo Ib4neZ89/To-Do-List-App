@@ -3,6 +3,11 @@
 Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (als App installierbar).
 
 ## Funktionen
+- Drei Stile zur Wahl (Menü ⋮ → „🎨 Stil“, je Gerät gemerkt), die sich auf Startseite, Listen, Rubriken und Menüs auswirken:
+  - **Karten** (Standard): grüner Kopf, weiße Karten mit Farbstreifen je Liste, Fortschrittsbalken und Vorschau der offenen Punkte
+  - **Welle**: Farbverlauf-Kopf mit Welle und Kennzahlen (offen/erledigt/Listen), runde Zeilen mit Fortschrittsring
+  - **Dunkel**: dunkles Design mit Neonfarben je Liste und rundem ＋-Knopf
+  Jede Liste hat eine eigene Akzentfarbe, die sich in ihrer Ansicht (Kopf, Abhakkreis, Ränder) fortsetzt.
 - Mehrere Listen anlegen, umbenennen (Name + Symbol), löschen
 - Punkte mit einem Tipp auf den Kreis abhaken; erledigte Punkte landen eingeklappt unter „Erledigt“
 - Unterpunkte (z. B. Rezept → Zutaten): Tipp auf den Punkt klappt sie auf, jede Zutat einzeln abhaken.

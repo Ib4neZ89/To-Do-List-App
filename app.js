@@ -282,12 +282,63 @@ function render() {
   if (ui.view === 'search') renderSearch();
 }
 
+/* ---------- Stile (Einstellung je Gerät) ----------
+   karten = Karten mit Vorschau (Standard), welle = Verlauf mit Welle, dunkel = Dunkel & Leuchtfarben.
+   Jede Liste hat eine eigene Farbe (--lc, sanft --lcs), die sich in der Liste fortsetzt. */
+const THEMES = {
+  karten: { name: 'Karten mit Vorschau', desc: 'Grün, Karten mit farbiger Kante, nächste Punkte als Chips', meta: '#2b7a5a', sw: ['#2b7a5a', '#eef2f1', '#ff8a5b', '#4f8cff'] },
+  welle: { name: 'Verlauf mit Welle', desc: 'Farbverlauf mit Welle, Kennzahlen, runde Pillen mit Fortschrittsring', meta: '#1e9e78', sw: ['#1e9e78', '#2f6fd6', '#f4f6fb', '#b05cff'] },
+  dunkel: { name: 'Dunkel & Leuchtfarben', desc: 'Dunkler Hintergrund, Leuchtfarbe je Liste, Fortschrittsringe', meta: '#14161c', sw: ['#14161c', '#1c1f27', '#22d3b0', '#ff7a59'] },
+};
+const LIGHT_COLORS = [['#f2774a', '#ffe4d8'], ['#4f8cff', '#dfe9ff'], ['#a855f7', '#f0e2ff'], ['#14a88f', '#d5f3ed'], ['#e8a010', '#fff1d1'], ['#e8507a', '#fde0e8']];
+const NEON_COLORS = ['#ff7a59', '#4f8cff', '#c06bff', '#22d3b0', '#ffc23d', '#ff5c8a'];
+ui.theme = THEMES[localStorage.getItem('todo-ui-theme')] ? localStorage.getItem('todo-ui-theme') : 'karten';
+function listColor(l) {
+  const i = Math.max(0, state.lists.indexOf(l));
+  if (ui.theme === 'dunkel') { const c = NEON_COLORS[i % NEON_COLORS.length]; return [c, c + '2e']; }
+  return LIGHT_COLORS[i % LIGHT_COLORS.length];
+}
+function applyTheme() {
+  document.body.dataset.theme = ui.theme;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = THEMES[ui.theme].meta;
+}
+function ringSvg(p, size = 44, w = 5) {
+  const r = (size - w) / 2, C = 2 * Math.PI * r;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="rt" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${w}"/>${p > 0 ? `<circle class="rv" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(C * p / 100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>` : ''}</svg>`;
+}
+function themeSheet() {
+  openSheet(`<h3>Stil</h3><p class="sheet-text">Gilt für Startseite, Listen und Menüs; wird auf diesem Gerät gemerkt.</p>
+    ${Object.entries(THEMES).map(([id, t]) => `<button class="opt theme-opt ${id === ui.theme ? 'sel' : ''}" data-theme-id="${id}">
+      <span class="sw">${t.sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>
+      <span class="tt"><b>${t.name}${id === 'karten' ? ' (Standard)' : ''}</b><small>${t.desc}</small></span>${id === ui.theme ? '<span class="ok">✓</span>' : ''}</button>`).join('')}`, sh => {
+    sh.querySelectorAll('[data-theme-id]').forEach(b => b.onclick = () => {
+      ui.theme = b.dataset.themeId; localStorage.setItem('todo-ui-theme', ui.theme);
+      applyTheme(); render(); themeSheet();
+    });
+  });
+}
+
 function renderNav() {
+  const tot = { open: 0, done: 0 };
   $('#list-nav').innerHTML = state.lists.map(l => {
-    const n = itemsOf(l.id).filter(i => !i.done).length;
-    return `<li class="${l.id === ui.list && ui.view === 'list' ? 'active' : ''}"><button data-list="${l.id}">
-      <span class="emoji">${esc(l.emoji || '📝')}</span><span class="name">${esc(l.name)}</span><span class="count">${n || ''}</span></button></li>`;
+    const its = itemsOf(l.id), open = its.filter(i => !i.done), n = open.length, d = its.length - n;
+    tot.open += n; tot.done += d;
+    const p = its.length ? Math.round(d / its.length * 100) : 0;
+    const [c, cs] = listColor(l);
+    const meta = !its.length ? 'noch leer' : ui.theme === 'dunkel' ? `${p} % erledigt` : `${d} von ${its.length} erledigt`;
+    const chips = open.sort((a, b) => (b.star - a.star) || (a.created - b.created)).slice(0, 3).map(i => `<span class="chip">${esc(i.title)}</span>`).join('') + (n > 3 ? `<span class="chip more">+${n - 3}</span>` : '');
+    return `<li class="${l.id === ui.list && ui.view === 'list' ? 'active' : ''}" style="--lc:${c};--lcs:${cs}"><button data-list="${l.id}">
+      <span class="emoji">${esc(l.emoji || '📝')}</span>
+      <span class="info"><span class="name">${esc(l.name)}</span><span class="meta">${meta}</span></span>
+      <span class="count">${n ? n + ' offen' : its.length ? '✓ fertig' : 'leer'}</span>
+      <span class="ring">${ringSvg(p)}<b>${n || '✓'}</b></span>
+      <span class="bar"><i style="width:${p}%"></i></span>
+      <span class="chips">${chips || '<span class="none">Nichts offen</span>'}</span></button></li>`;
   }).join('');
+  const L = state.lists.length;
+  $('#home-sum').textContent = ui.theme === 'dunkel' ? `${tot.open} offen · ${L} Listen` : `${tot.open} Punkte offen in ${L} ${L === 1 ? 'Liste' : 'Listen'}`;
+  $('#home-date').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#home-stats').innerHTML = `<span><b>${tot.open}</b>offen</span><span><b>${tot.done}</b>erledigt</span><span><b>${L}</b>${L === 1 ? 'Liste' : 'Listen'}</span>`;
 }
 
 function itemHtml(it) {
@@ -315,6 +366,7 @@ function renderList() {
   const l = listById(ui.list);
   if (!l) return;
   $('#list-title').textContent = `${l.emoji || ''} ${l.name}`.trim();
+  const [lc, lcs] = listColor(l); $('#app').style.setProperty('--lc', lc); $('#app').style.setProperty('--lcs', lcs);
   const items = itemsOf(l.id);
   const open = items.filter(i => !i.done).sort((a, b) => (b.star - a.star) || (a.created - b.created));
   const done = items.filter(i => i.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
@@ -644,10 +696,12 @@ function itemMenu(id) {
 
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
+    <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
     <button class="opt" data-a="gh">☁️ Speicher im GitHub-Repo${sync.cfg ? ' (verbunden)' : ''}</button>
     <button class="opt" data-a="export">⬇️ Sicherung herunterladen</button>
     <button class="opt" data-a="import">⬆️ Sicherung einspielen</button>
     <button class="opt" data-a="info">ℹ️ ${state.lists.length} Listen · ${state.items.length} Punkte · ${Object.keys(state.known).length} bekannte Punkte</button>`, sh => {
+    sh.querySelector('[data-a=theme]').onclick = themeSheet;
     sh.querySelector('[data-a=gh]').onclick = ghSettings;
     sh.querySelector('[data-a=export]').onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
@@ -974,6 +1028,7 @@ document.addEventListener('visibilitychange', () => { if (sync.cfg) syncNow(); }
 window.addEventListener('online', () => { if (sync.cfg) syncNow(); });
 
 initBase();
+applyTheme();
 render();
 setStatus(sync.cfg ? 'busy' : 'local');
 if (sync.cfg) syncNow();
