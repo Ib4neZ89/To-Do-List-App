@@ -1033,4 +1033,10 @@ render();
 setStatus(sync.cfg ? 'busy' : 'local');
 if (sync.cfg) syncNow();
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // Neue Fassung: sobald der neue Service Worker übernimmt, einmal neu laden (nicht beim allerersten Start)
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+}
