@@ -67,30 +67,36 @@ const SVG_RULES = [
 const ICON_WORDS = {
   '🍅': ['tomate'], '🥒': ['gurke'], '🫑': ['paprika'], '🧅': ['zwiebel'], '🧄': ['knoblauch'], '🥔': ['kartoffel'],
   '🥕': ['karotte', 'möhre'], '🥬': ['salat', 'salatherz', 'spinat', 'rucola', 'kohl'], '🥦': ['brokkoli', 'blumenkohl'],
-  '🍄': ['pilz', 'champignon'], '🌽': ['mais'], '🥑': ['avocado'], '🍆': ['aubergine'], '🥜': ['nüsse', 'erdnuss'],
+  '🍄': ['pilz', 'champignon'], '🌽': ['mais', 'mais für angeln'], '🥑': ['avocado'], '🍆': ['aubergine'], '🥜': ['nüsse', 'erdnuss', 'studentenfutter'],
   '🍎': ['apfel', 'äpfel'], '🍌': ['banane'], '🍋': ['zitrone', 'limette'], '🍊': ['grapefruit', 'orange', 'mandarine'], '🍐': ['birne'],
   '🍇': ['traube'], '🍓': ['erdbeer', 'himbeer'], '🫐': ['heidelbeer', 'blaubeer', 'brombeer', 'johannisbeer', 'beere'], '🍒': ['kirsche'], '🍉': ['wassermelone', 'melone'], '🍈': ['honigmelone'], '🍍': ['ananas'], '🥭': ['mango'], '🥝': ['kiwi'], '🍑': ['pfirsich', 'nektarine', 'aprikose'],
   '🥛': ['milch', 'joghurt', 'quark', 'sahne', 'schmand', 'kefir', 'crème', 'creme'], '🧀': ['käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'camembert'],
   '🥚': ['eier', 'ei'], '🧈': ['butter', 'margarine'], '🍞': ['brot', 'toast'], '🥖': ['brötchen', 'baguette'], '🥐': ['croissant'], '🥨': ['brezel'],
   '🍝': ['nudel', 'spaghetti', 'penne', 'fusilli', 'gnocchi', 'lasagne'], '🍚': ['reis'], '🍕': ['pizza', 'tkp', 'flammkuchen'], '🌮': ['tortilla', 'wraps', 'nachos'],
-  '🥩': ['fleisch', 'hack', 'steak', 'gulasch', 'schnitzel', 'sucuk'], '🍗': ['hähnchen', 'huhn', 'pute', 'chicken'], '🥓': ['speck', 'bacon', 'schinken'],
+  '🥩': ['fleisch', 'hack', 'steak', 'gulasch', 'schnitzel', 'sucuk', 'schwein'], '🍗': ['hähnchen', 'huhn', 'pute', 'chicken'], '🥓': ['speck', 'bacon', 'schinken'],
   '🌭': ['wurst', 'würstchen', 'salami'], '🐟': ['fisch', 'aal', 'brathering', 'hering in', 'matjes', 'lachs', 'thunfisch', 'köfi', 'sardine', 'sardelle', 'makrele', 'rollmops', 'forelle', 'kabeljau'], '🦐': ['garnele'], '🍯': ['honig', 'marmelade', 'konfitüre', 'nutella', 'aufstrich'],
-  '🍫': ['schoko', 'süßes', 'süßigkeit', 'süsses'], '🍪': ['keks'], '🍦': ['eis'], '🍬': ['bonbon', 'gummi', 'kracher'], '🍿': ['chips', 'snack', 'flips', 'popcorn'], '🍰': ['kuchen'],
-  '🧂': ['salz', 'pfeffer', 'gewürz'], '🫒': ['öl', 'olive'], '🥫': ['dose', 'konserve', 'passierte', 'tomatenmark', 'brühe', 'soße', 'sauce'], '🌾': ['mehl', 'futter'],
+  '🍫': ['schoko', 'süßes', 'süßigkeit', 'süsses'], '🍪': ['keks', 'butterkeks', 'lebkuchen'], '🍦': ['eis'], '🍬': ['bonbon', 'gummi', 'kracher'], '🍿': ['chips', 'snack', 'flips', 'popcorn'], '🍰': ['kuchen'],
+  '🧂': ['salz', 'pfeffer', 'gewürz'], '🫒': ['öl', 'olive'], '🥫': ['dose', 'konserve', 'passierte', 'tomatenmark', 'brühe', 'soße', 'sauce', 'fruchtcocktail'], '🌾': ['mehl', 'futter'],
   '💧': ['wasser'], '☕': ['kaffee'], '🍵': ['tee'], '🍺': ['bier'], '🍷': ['wein'], '🍾': ['sekt'], '🥣': ['tomatensuppe', 'kartoffelsuppe', 'kartoffelsuppe'], '🍖': ['leberkäse'], '🍶': ['apfelessig', 'essig'], '🍽️': ['spülmaschinensalz', 'spülmaschinentabs'], '🧃': ['saft', 'ananassaft'], '🥤': ['sprite', 'cola', 'coke', 'spezi', 'limo', 'smoothie', 'fanta', 'getränk'],
   '🚿': ['dusch'], '🧴': ['shampoo', 'deo', 'lotion', 'sonnencreme', 'aftershave', 'haarspray', 'creme '], '🪥': ['zahn'], '🪒': ['rasier', 'barttrimmer'],
   '🧼': ['seife'], '🧻': ['klopapier', 'toilettenpapier', 'küchenrolle', 'taschentücher', 'feuchtie'], '🩹': ['pflaster'], '💊': ['medikament', 'medizin', 'tablette'],
-  '🧽': ['schwamm', 'spüli', 'spülmittel', 'reiniger', 'lappen'], '🗑️': ['müll'], '🕯️': ['kerze', 'teelicht'], '🧺': ['waschmittel', 'weichspüler'], '👝': ['kulturbeutel'],
+  '🧽': ['schwamm', 'spüli', 'spülmittel', 'reiniger', 'lappen', 'scheuermilch'], '🗑️': ['müll'], '🕯️': ['kerze', 'teelicht'], '🧺': ['waschmittel', 'weichspüler'], '👝': ['kulturbeutel'],
   '🔨': ['hammer'], '🔩': ['schraube', 'dübel', 'nagel'], '🛠️': ['werkzeug'], '🪚': ['säge'], '🖌️': ['pinsel', 'farbe', 'lack'],
   '🔋': ['akku', 'powerbank'], '🔌': ['kabel', 'ladegerät', 'stecker', 'adapter', 'steckdose', 'reiseadapter'], '💡': ['lampe', 'glühbirne', 'leuchtmittel'], '🎧': ['headset', 'kopfhörer'], '⌚': ['smartwatch', 'uhr'],
-  '🎣': ['rute', 'ruten', 'angel', 'rodpod'], '🥅': ['kescher'], '🪱': ['wurm', 'würmer', 'maden'], '🪣': ['eimer'], '⛺': ['zelt'], '⛱️': ['schirmzelt'],
+  '🎣': ['rute', 'ruten', 'angel', 'rodpod'], '🥅': ['kescher'], '🪱': ['wurm', 'würmer', 'maden'], '🪣': ['eimer'], '⛺': ['zelt', 'angelzelt'], '⛱️': ['schirmzelt'],
   '🪑': ['stuhl', 'campingtisch', 'tisch'], '🛒': ['bollerwagen'], '🧥': ['jacke', 'pullover'], '🥾': ['stiefel'], '👖': ['wathose', 'hose'], '🧢': ['cappy', 'mütze'],
   '🕶️': ['brille'], '🛌': ['schlafsack'], '🧦': ['socken'], '👕': ['t-shirt', 'shirt'], '🔥': ['wärmer', 'beheiz'], '🚬': ['tabak', 'zigarette'],
   '🍽️': ['speisen', 'essen', 'proviant'],
   '🍸': ['gin', 'tonic', 'cocktail'], '🥟': ['klöße', 'knödel', 'maultasche'], '🥪': ['aufschnitt', 'sandwich'], '📜': ['backpapier', 'alufolie', 'butterbrotpapier'],
-  '🚽': ['wc'], '🌿': ['pesto', 'kräuter', 'basilikum', 'schnittlauch'], '🧊': ['tkp', 'tiefkühl', 'kühlbox', 'eiswürfel'], '🫧': ['reinigungstücher', 'feuchte tücher'],
+  '🚽': ['wc'], '🌿': ['pesto', 'kräuter', 'basilikum', 'schnittlauch'], '🧊': ['tkp', 'tiefkühl', 'kühlbox', 'eiswürfel', 'kühlakku'], '🫧': ['reinigungstücher', 'feuchte tücher'],
   '🍹': ['eistee'], '🛂': ['reisepass', 'ausweis'], '🥃': ['likör', 'eierlikör', 'whisky', 'rum', 'wodka', 'korn', 'schnaps', 'amaretto', 'ouzo', 'tequila', 'jägermeister', 'baileys'],
   '🍲': ['bolognese', 'carbonara', 'curry', 'auflauf', 'eintopf'],
+  '🪝': ['angelhaken'],
+  '🪪': ['angelschein'],
+  '🧤': ['handschuh'],
+  '🦟': ['insektenspray', 'mückenspray'],
+  '💅': ['nagelfeile', 'nagelschere'],
+  '': ['fischtöter', 'kabelbinder', 'haargummi'],
 };
 /* Gezeichnete Icons (icons/<schlüssel>.webp): Stichwörter wie bei ICON_WORDS; bei gleich langem Treffer gewinnt das Bild */
 const ICON_PNG = {
@@ -345,6 +351,6 @@ function iconHtml(title, fallbackCat) {
   const e = emojiFor(title);
   if (e && e.png) return `<span class="ico png"><img src="icons/${e.png}.webp" alt="" loading="lazy" decoding="async"></span>`;
   if (e) return `<span class="ico">${e}</span>`;
-  if (fallbackCat) { let c = CAT_BY_ID[fallbackCat]; if (c && !c.icon && !CAT_PNG.has(c.id)) c = c.parent; const h = catIcon(c, 'ico dim'); if (h) return h; }
-  return '<span class="ico"></span>';
+  /* kein passendes Icon: neutraler Platzhalter statt Rubrik-Bild (das wirkte wie ein falsches Icon) */
+  return fallbackCat ? '<span class="ico none" title="noch kein eigenes Icon"></span>' : '<span class="ico"></span>';
 }
