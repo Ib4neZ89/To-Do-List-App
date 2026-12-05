@@ -807,10 +807,17 @@ $('#menu-fav').onclick = () => { ui.menuFav = !ui.menuFav; ui.favEdit = false; l
 $('#menu-view').onclick = () => { ui.menuTiles = !ui.menuTiles; localStorage.setItem('todo-ui-menuview', ui.menuTiles ? 'tiles' : 'list'); renderList(); };
 $('#menu-filter').onchange = e => { ui.menuList = e.target.value; localStorage.setItem('todo-ui-menulist', ui.menuList); renderList(); };
 
+/* Akkordeon: je Ebene ist nur eine Gruppe offen; beim Öffnen schließen die Geschwister samt ihren Untergruppen */
+function openOnly(id) {
+  const cut = id.indexOf(':') + 1, prefix = id.slice(0, cut), c = CAT_BY_ID[id.slice(cut)];
+  const close = x => { ui.catOpen.delete(prefix + x.id); (x.children || []).forEach(close); };
+  if (c) ((c.parent ? c.parent.children : CATS) || []).forEach(x => { if (x !== c) close(x); });
+  ui.catOpen.add(id);
+}
 function onItemsClick(e) {
   const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); favAction(f.dataset.fav); return; }
   const g = e.target.closest('[data-cat]');
-  if (g) { const id = g.dataset.cat; if (ui.catOpen.has(id)) ui.catOpen.delete(id); else ui.catOpen.add(id); saveCatOpen(); renderList(); return; }
+  if (g) { const id = g.dataset.cat; if (ui.catOpen.has(id)) ui.catOpen.delete(id); else openOnly(id); saveCatOpen(); renderList(); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   e.stopPropagation();
   const li = btn.closest('.item, .tile'); const id = li && li.dataset.id;

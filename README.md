@@ -21,7 +21,7 @@ Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (a
   Fertiggerichte; Saucen, Öle & Gewürze; Backzutaten; Tiefkühl; Süßes & Snacks), Getränke (Wasser, Softdrinks & Säfte, Bier, Wein & Sekt,
   Spirituosen, Kaffee/Tee/Kakao), Drogerie & Haushalt (Körperpflege, Gesundheit & Medizin, Putzen & Haushalt, Wäsche, Papier/Folien/Beutel),
   Tabak & Zubehör, Kleidung & Reise, Baumarkt & Werkzeug, Elektrogeräte, Angeln & Camping (Angelzeug, Köder & Futter, Camping & Lager,
-  Kleidung & Wetterschutz), Sonstiges. Gruppen und Untergruppen lassen sich ein- und ausklappen.
+  Kleidung & Wetterschutz), Sonstiges. Gruppen und Untergruppen lassen sich ein- und ausklappen; je Ebene ist immer nur eine Gruppe offen (öffnet man eine, schließen sich die anderen derselben Ebene samt Untergruppen).
 - Der Katalog ist mit rund 800 typischen Artikeln (geprüft auf Zuordnung und Dopplungen, zu Spezielles weggelassen) vorbefüllt („aus dem Katalog“, noch nicht verwendet); sie erscheinen auch als Vorschläge beim Tippen.
 - Was „Dose“, „Glas“, „Konserve“ oder „eingelegt“ im Namen trägt, landet automatisch unter Konserven & Gläser (nie bei frischem Obst/Gemüse).
   Neue Punkte werden per Stichwort einsortiert; ändern über ⋮ → „Rubrik“ (die App merkt sich die Wahl für den Punkt).
