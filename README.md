@@ -11,13 +11,14 @@ Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (a
 - Wichtig-Stern: markierte Punkte stehen oben
 - Rezepte/Punkte mit Unterpunkten sind eingeklappt („▸ 9 Unterpunkte · ausklappen“), ausgeklappt mit Schaltfläche „▴ Einklappen“
 - Rubriken (bis zu drei Ebenen, angelehnt an Online-Supermärkte, plus eigene): Lebensmittel (Rezepte; Obst & Gemüse › Gemüse, Obst,
-  Salat & Kräuter; Molkerei & Eier; Käse & Aufschnitt; Fleisch & Fisch (frisch); Brot & Backwaren; Frühstück & Aufstriche; Nudeln, Reis &
+  Salat & Kräuter; Molkerei & Eier; Käse & Aufschnitt; Fleisch & Fisch (frisch); Brot & Backwaren; Streichgut & Frühstück; Nudeln, Reis &
   Getreide; Konserven & Gläser › Gemüse & Hülsenfrüchte, Obst & Kompott, Sauer Eingelegtes, Fischkonserven, Fleisch & Wurst, Suppen &
   Fertiggerichte; Saucen, Öle & Gewürze; Backzutaten; Tiefkühl; Süßes & Snacks), Getränke (Wasser, Softdrinks & Säfte, Bier, Wein & Sekt,
   Spirituosen, Kaffee/Tee/Kakao), Drogerie & Haushalt (Körperpflege, Gesundheit & Medizin, Putzen & Spülen, Wäsche, Papier/Folien/Beutel),
   Tabak & Zubehör, Kleidung & Reise, Baumarkt & Werkzeug, Elektrogeräte, Angeln & Camping (Angelzeug, Köder & Futter, Camping & Lager,
   Kleidung & Wetterschutz), Sonstiges. Gruppen und Untergruppen lassen sich ein- und ausklappen.
-- Der Katalog ist mit rund 420 typischen Artikeln vorbefüllt („aus dem Katalog“, noch nicht verwendet); sie erscheinen auch als Vorschläge beim Tippen.
+- Der Katalog ist mit rund 800 typischen Artikeln vorbefüllt („aus dem Katalog“, noch nicht verwendet); sie erscheinen auch als Vorschläge beim Tippen.
+- Was „Dose“, „Glas“, „Konserve“ oder „eingelegt“ im Namen trägt, landet automatisch unter Konserven & Gläser (nie bei frischem Obst/Gemüse).
   Neue Punkte werden per Stichwort einsortiert; ändern über ⋮ → „Rubrik“ (die App merkt sich die Wahl für den Punkt).
 - „Erledigt“ zeigt nur die in dieser Liste erledigten Punkte (nach Rubriken).
 - Darunter „📖 Katalog“: alle bekannten Punkte aller Listen in allen Rubriken zum Durchstöbern; Antippen (＋) übernimmt

@@ -26,7 +26,7 @@ const CATS = [
     { id: 'lm/aufschnitt', name: 'Käse & Aufschnitt', icon: '🧀' },
     { id: 'lm/fleisch', name: 'Fleisch & Fisch (frisch)', icon: '🥩' },
     { id: 'lm/brot', name: 'Brot & Backwaren', icon: '🥖' },
-    { id: 'lm/streich', name: 'Frühstück & Aufstriche', icon: '🍯' },
+    { id: 'lm/streich', name: 'Streichgut & Frühstück', icon: '🧈' },
     { id: 'lm/vorrat', name: 'Nudeln, Reis & Getreide', icon: '🍝' },
     { id: 'lm/konserven', name: 'Konserven & Gläser', icon: '🥫', children: [
       { id: 'lm/konserven/gemuese', name: 'Gemüse & Hülsenfrüchte', icon: '🫘' },
@@ -79,23 +79,23 @@ const CAT_WORDS = {
   'lm/gemuese': ['tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'erbse', 'bohne', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado', 'süßkartoffel', 'frühlingszwiebel', 'spargel', 'fenchel'],
   'lm/obst': ['apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst', 'clementine', 'grapefruit'],
   'lm/kraeuter': ['salat', 'rucola', 'eisberg', 'feldsalat', 'petersilie', 'basilikum', 'schnittlauch', 'koriander', 'dill', 'minze', 'kräuter', 'romana'],
-  'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'butter', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'margarine', 'alpro'],
-  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse'],
+  'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'alpro'],
+  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse'],
   'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'garnele', 'bratwurst', 'geschnetzeltes', 'sucuk', 'kotelett', 'filet'],
-  'lm/streich': ['nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'müsli', 'cornflakes', 'haferflocken', 'granola', 'leberwurst'],
+  'lm/streich': ['butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'müsli', 'cornflakes', 'haferflocken', 'granola', 'leberwurst'],
   'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla', 'zwieback'],
   'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'lasagne', 'reis', 'gnocchi', 'klöße', 'linsen', 'couscous', 'bulgur', 'quinoa', 'kartoffelpüree', 'semmelbrösel', 'paniermehl', 'speisen', 'proviant'],
   'lm/konserven': ['dose', 'konserve', 'im glas', 'eingelegt', 'eingemacht'],
   'lm/konserven/gemuese': ['geschälte tomaten', 'gehackte tomaten', 'tomaten geschält', 'tomaten gehackt', 'tomaten passiert', 'passierte', 'stückige tomaten', 'kidney', 'mais', 'kichererbse', 'weiße bohnen', 'baked beans', 'erbsen und möhren', 'erbsen & möhren', 'tomatenmark'],
   'lm/konserven/obst': ['pfirsiche', 'schattenmorelle', 'apfelmus', 'kompott', 'fruchtcocktail', 'mandarin-orangen', 'aprikosen', 'preiselbeere'],
-  'lm/konserven/sauer': ['gewürzgurke', 'cornichon', 'oliven', 'rote bete', 'sauerkraut', 'silberzwiebel', 'kapern', 'peperoni', 'jalapeño', 'jalapeno', 'mixed pickles', 'rotkohl', 'getrocknete tomaten'],
+  'lm/konserven/sauer': ['gewürzgurke', 'gurken im glas', 'saure gurke', 'cornichon', 'oliven', 'rote bete', 'sauerkraut', 'silberzwiebel', 'kapern', 'peperoni', 'jalapeño', 'jalapeno', 'mixed pickles', 'rotkohl im glas', 'getrocknete tomaten'],
   'lm/konserven/fisch': ['thunfisch', 'sardine', 'makrele', 'hering', 'rollmops', 'brathering', 'sardelle', 'ölsardine'],
   'lm/konserven/fleisch': ['würstchen', 'wiener', 'corned beef', 'frühstücksfleisch', 'leberkäse', 'schmalz'],
   'lm/konserven/fertig': ['ravioli', 'eintopf', 'chili con carne', 'suppe', 'terrine', 'fertiggericht', 'instant'],
   'lm/wuerzen': ['salz', 'pfeffer', 'gewürz', 'paprikapulver', 'öl', 'olivenöl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'fond', 'ketchup', 'senf', 'mayo', 'mayonnaise', 'remoulade', 'sojasoße', 'soßenbinder', 'grillsoße', 'curry', 'zimt', 'oregano'],
   'lm/backen': ['mehl', 'zucker', 'backpulver', 'hefe', 'stärke', 'vanillezucker', 'puderzucker', 'kakaopulver', 'backmischung', 'kuvertüre', 'gelatine', 'streusel', 'natron', 'mandeln gemahlen'],
   'lm/tk': ['tiefkühl', 'tk ', 'tkp', 'pizza', 'pommes', 'fischstäbchen', 'kroketten', 'rahmspinat', 'eiswürfel', 'eis', 'flammkuchen'],
-  'lm/suess': ['süßes', 'süßigkeit', 'schoko', 'chips', 'snack', 'keks', 'gummibär', 'fruchtgummi', 'bonbon', 'colakracher', 'nüsse', 'erdnüsse', 'flips', 'salzstangen', 'nachos', 'popcorn', 'kaugummi', 'riegel', 'cracker'],
+  'lm/suess': ['süßes', 'süßigkeit', 'schoko', 'chips', 'snack', 'keks', 'butterkeks', 'gummibär', 'fruchtgummi', 'bonbon', 'colakracher', 'nüsse', 'erdnüsse', 'flips', 'salzstangen', 'nachos', 'popcorn', 'kaugummi', 'riegel', 'cracker'],
   'getraenke': ['getränk'],
   'getraenke/wasser': ['wasser', 'sprudel'],
   'getraenke/soft': ['apfelsaft', 'orangensaft', 'o-saft', 'multivitaminsaft', 'traubensaft', 'cola', 'fanta', 'sprite', 'spezi', 'saft', 'limo', 'schorle', 'eistee', 'energy', 'tonic', 'ginger ale', 'nektar'],
@@ -122,11 +122,20 @@ function guessCat(title, hasSubs) {
   const known = state && state.known[norm(title)];
   if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat;
   const t = ' ' + norm(title) + ' ';
-  let best = null, bestLen = 0;
+  let best = null, bestLen = 0, inner = null, innerLen = 0; // inner: bester Treffer ohne die bloßen Konserven-Wörter
   Object.entries(CAT_WORDS).forEach(([cat, words]) => words.forEach(w => {
     const hit = w.length <= 3 ? new RegExp('[^a-zäöüß]' + w).test(t) : t.includes(w); // kurze Wörter nur am Wortanfang
     if (hit && w.length > bestLen) { best = cat; bestLen = w.length; }
+    if (hit && cat !== 'lm/konserven' && w.length > innerLen) { inner = cat; innerLen = w.length; }
   }));
+  // Dose, Glas & Co. gehören immer zu den Konserven, nie zu den frischen Rubriken
+  if (/(^|[^a-zäöüß])(dosen?|gläser|glas|konserven?|eingemacht\w*|eingelegt\w*)([^a-zäöüß]|$)/.test(t) && !(best || '').startsWith('lm/konserven/')) {
+    best = inner;
+    const fish = /fisch|lachs|thun|hering|makrele|sardin|sardell|garnele/.test(t);
+    best = fish ? 'lm/konserven/fisch'
+      : ({ 'lm/gemuese': 'lm/konserven/gemuese', 'lm/kraeuter': 'lm/konserven/gemuese', 'lm/vorrat': 'lm/konserven/gemuese', 'lm/obst': 'lm/konserven/obst',
+           'lm/fleisch': 'lm/konserven/fleisch', 'lm/aufschnitt': 'lm/konserven/fleisch' })[best] || (best && best.startsWith('lm/') ? best : 'lm/konserven');
+  }
   // Punkte mit Unterpunkten sind Rezepte – außer ein Stichwort außerhalb der Lebensmittel passt (z. B. Batterien, Getränke)
   if (hasSubs && (!best || best.startsWith('lm/'))) return 'lm/rezepte';
   return best || 'sonstiges';
