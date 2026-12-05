@@ -328,6 +328,21 @@ const ICON_PNG = {
   'batterie-aa': ["batterie", "aa", "mignon", "lr6", "aa-batterie", "aa batterie"],
   'batterie-aaa': ["aaa", "micro-batterie", "lr03", "aaa-batterie", "aaa batterie"],
   'knopfzelle': ["knopfzelle", "cr2032", "cr2025", "cr2016", "lr44"],
+  'ansitz-ruten': ["ansitz-rute", "ansitzrute", "ansitz"],
+  'rodpod': ["rodpod", "rod pod"],
+  'futter-barbe': ["futter barbe", "barbenfutter"],
+  'futter-predator': ["predator", "raubfischfutter"],
+  'futter-brasse': ["brasse", "weißfisch", "brassenfutter"],
+  'koefis': ["köfi", "köderfisch"],
+  'maden': ["maden", "made"],
+  'wuermer': ["würmer", "wurm", "tauwürmer", "mistwürmer"],
+  'angelzelt': ["angelzelt", "bivvy", "karpfenzelt"],
+  'sitzauflage': ["sitzauflage", "sitzkissen"],
+  'bollerwagen': ["bollerwagen", "handwagen"],
+  'campingtisch': ["campingtisch", "klapptisch"],
+  'campingzelt': ["campingzelt", "kuppelzelt", "zelt"],
+  'schirmzelt': ["schirmzelt", "angelschirm"],
+  'schlafsack': ["schlafsack"],
 };
 function emojiFor(title) {
   const t = ' ' + title.trim().toLowerCase().replace(/\s+/g, ' ') + ' ';
