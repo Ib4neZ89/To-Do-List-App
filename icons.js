@@ -78,7 +78,7 @@ const ICON_WORDS = {
   '🍇': ['traube'], '🍓': ['erdbeer', 'himbeer'], '🫐': ['heidelbeer', 'blaubeer', 'brombeer', 'johannisbeer', 'beere'], '🍒': ['kirsche'], '🍉': ['wassermelone', 'melone'], '🍈': ['honigmelone'], '🍍': ['ananas'], '🥭': ['mango'], '🥝': ['kiwi'], '🍑': ['pfirsich', 'nektarine', 'aprikose'],
   '🥛': ['milch', 'joghurt', 'quark', 'sahne', 'schmand', 'kefir', 'crème', 'creme'], '🧀': ['käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'camembert'],
   '🥚': ['eier', 'ei'], '🧈': ['butter', 'margarine'], '🍞': ['brot', 'toast'], '🥖': ['brötchen', 'baguette'], '🥐': ['croissant'], '🥨': ['brezel'],
-  '🍝': ['nudel', 'spaghetti', 'penne', 'fusilli', 'gnocchi', 'lasagne'], '🍚': ['reis'], '🍕': ['pizza', 'flammkuchen'], '🌮': ['tortilla', 'wraps', 'nachos'],
+  '🍝': ['nudel', 'spaghetti', 'penne', 'fusilli', 'gnocchi', 'lasagne'], '🍚': ['reis'], '🍕': ['pizza', 'tkp', 'flammkuchen'], '🌮': ['tortilla', 'wraps', 'nachos'],
   '🥩': ['fleisch', 'hack', 'steak', 'gulasch', 'schnitzel', 'sucuk'], '🍗': ['hähnchen', 'huhn', 'pute', 'chicken'], '🥓': ['speck', 'bacon', 'schinken'],
   '🌭': ['wurst', 'würstchen', 'salami'], '🐟': ['fisch', 'lachs', 'thunfisch', 'köfi'], '🦐': ['garnele'], '🍯': ['honig', 'marmelade', 'konfitüre', 'nutella', 'aufstrich'],
   '🍫': ['schoko', 'süßes', 'süßigkeit', 'süsses'], '🍪': ['keks'], '🍦': ['eis'], '🍬': ['bonbon', 'gummi', 'kracher'], '🍿': ['chips', 'snack', 'flips', 'popcorn'], '🍰': ['kuchen'],
