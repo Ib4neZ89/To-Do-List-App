@@ -30,6 +30,7 @@ Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (a
   einen Punkt samt Unterpunkten in die aktuelle Liste. Filter nach Liste: nur Punkte, die in dieser Liste schon vorkamen
   (offen, erledigt oder früher einmal), samt ihrer Rubriken. Der Filter wird je Gerät gemerkt.
 - Katalog als Kacheln (Icon, darunter die Bezeichnung): auf dem Handy 3 Spalten, am PC mehr – etwa doppelt so viele Einträge je Bildschirm wie als Liste. Antippen übernimmt, ⋮ öffnet das Menü, ✓ = steht offen, ↺ = hier erledigt. Umschalter ▦/☰ neben dem Filter (je Gerät gemerkt).
+- Gezeichnete Icons (Ordner `icons/`, 143 Motive als WebP, Zuordnung `ICON_PNG` in icons.js): haben Vorrang vor Emoji, wenn ihr Stichwort mindestens so lang passt; werden vom Service Worker einmal geladen und dann aus dem Cache gezeigt.
 - Icons: jede Rubrik und Unterrubrik hat ein Symbol; Punkte und Unterpunkte bekommen ein Symbol per Stichwort (icons.js),
   sonst blass das Rubrik-Symbol. Batterien sind maßstabsgetreu gezeichnet (AA, AAA, C, 9-V-Block, Knopfzelle), damit man
   die Größen vergleichen kann.
@@ -58,4 +59,4 @@ Keine Installation nötig: `index.html` über einen beliebigen Webserver (https)
 Auf dem Smartphone über „Zum Startbildschirm hinzufügen“ als App installieren.
 
 ## Dateien
-`index.html`, `style.css`, `app.js` (gesamte Logik), `sw.js` (Offline-Cache), `manifest.webmanifest`, `icon.svg`
+`index.html`, `style.css`, `app.js` (gesamte Logik), `sw.js` (Offline-Cache), `manifest.webmanifest`, `icon.svg`, `icons.js` (Icon-Zuordnung), `icons/` (gezeichnete Icons)

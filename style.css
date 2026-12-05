@@ -168,6 +168,8 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 /* Icons für Punkte und Unterpunkte */
 .ico{flex:none;width:30px;height:38px;display:grid;place-items:center;font-size:21px;line-height:1;margin-right:4px}
 .ico.dim{opacity:.35;filter:grayscale(.4)}
+.ico.png img{width:32px;height:32px;display:block;object-fit:contain}
+.subitem .ico.png img{width:24px;height:24px}
 .ico.svg svg{height:38px;width:19px;display:block}
 .subitem .ico{width:26px;font-size:18px}
 .done .ico:not(.svg){opacity:.55}
@@ -187,6 +189,7 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .tile .ico{margin:0;width:auto;height:36px;font-size:28px}
 .tile .ico.svg svg{height:36px;width:18px}
 .tile .ico.svg svg.pic{width:32px;height:32px}
+.tile .ico.png img{width:40px;height:40px}
 .tile .tl{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;hyphens:auto}
 .tile-more{position:absolute;top:0;right:0;width:28px;height:30px;color:var(--muted);font-size:16px;border-radius:0 var(--radius) 0 8px}
 .tile-more:hover{background:rgba(0,0,0,.06)}
