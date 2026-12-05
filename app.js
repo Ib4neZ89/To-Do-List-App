@@ -17,20 +17,49 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const CATS = [
   { id: 'lm', name: 'Lebensmittel', icon: '🍽️', children: [
     { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳' },
-    { id: 'lm/gemuese', name: 'Gemüse', icon: '🥕' },
-    { id: 'lm/obst', name: 'Obst', icon: '🍎' },
-    { id: 'lm/milch', name: 'Milchprodukte & Eier', icon: '🥛' },
-    { id: 'lm/aufschnitt', name: 'Aufschnitt & Käse', icon: '🧀' },
-    { id: 'lm/fleisch', name: 'Fleisch & Fisch', icon: '🥩' },
-    { id: 'lm/streich', name: 'Streichgut', icon: '🍯' },
+    { id: 'lm/og', name: 'Obst & Gemüse', icon: '🥬', children: [
+      { id: 'lm/gemuese', name: 'Gemüse', icon: '🥕' },
+      { id: 'lm/obst', name: 'Obst', icon: '🍎' },
+      { id: 'lm/kraeuter', name: 'Salat & Kräuter', icon: '🌿' },
+    ] },
+    { id: 'lm/milch', name: 'Molkerei & Eier', icon: '🥛' },
+    { id: 'lm/aufschnitt', name: 'Käse & Aufschnitt', icon: '🧀' },
+    { id: 'lm/fleisch', name: 'Fleisch & Fisch (frisch)', icon: '🥩' },
     { id: 'lm/brot', name: 'Brot & Backwaren', icon: '🥖' },
-    { id: 'lm/vorrat', name: 'Nudeln, Reis & Vorrat', icon: '🍝' },
+    { id: 'lm/streich', name: 'Frühstück & Aufstriche', icon: '🍯' },
+    { id: 'lm/vorrat', name: 'Nudeln, Reis & Getreide', icon: '🍝' },
+    { id: 'lm/konserven', name: 'Konserven & Gläser', icon: '🥫', children: [
+      { id: 'lm/konserven/gemuese', name: 'Gemüse & Hülsenfrüchte', icon: '🫘' },
+      { id: 'lm/konserven/obst', name: 'Obst & Kompott', icon: '🍑' },
+      { id: 'lm/konserven/sauer', name: 'Sauer Eingelegtes', icon: '🥒' },
+      { id: 'lm/konserven/fisch', name: 'Fischkonserven', icon: '🐟' },
+      { id: 'lm/konserven/fleisch', name: 'Fleisch & Wurst', icon: '🌭' },
+      { id: 'lm/konserven/fertig', name: 'Suppen & Fertiggerichte', icon: '🍲' },
+    ] },
+    { id: 'lm/wuerzen', name: 'Saucen, Öle & Gewürze', icon: '🧂' },
+    { id: 'lm/backen', name: 'Backzutaten', icon: '🧁' },
+    { id: 'lm/tk', name: 'Tiefkühl', icon: '❄️' },
     { id: 'lm/suess', name: 'Süßes & Snacks', icon: '🍫' },
   ] },
-  { id: 'getraenke', name: 'Getränke', icon: '🥤' },
+  { id: 'getraenke', name: 'Getränke', icon: '🥤', children: [
+    { id: 'getraenke/wasser', name: 'Wasser', icon: '💧' },
+    { id: 'getraenke/soft', name: 'Softdrinks & Säfte', icon: '🧃' },
+    { id: 'getraenke/bier', name: 'Bier', icon: '🍺' },
+    { id: 'getraenke/wein', name: 'Wein & Sekt', icon: '🍷' },
+    { id: 'getraenke/spirit', name: 'Spirituosen', icon: '🥃' },
+    { id: 'getraenke/heiss', name: 'Kaffee, Tee & Kakao', icon: '☕' },
+  ] },
   { id: 'drogerie', name: 'Drogerie & Haushalt', icon: '🧴', children: [
     { id: 'drogerie/pflege', name: 'Körperpflege', icon: '🧼' },
-    { id: 'drogerie/haushalt', name: 'Haushalt & Putzen', icon: '🧽' },
+    { id: 'drogerie/gesundheit', name: 'Gesundheit & Medizin', icon: '💊' },
+    { id: 'drogerie/haushalt', name: 'Putzen & Spülen', icon: '🧽' },
+    { id: 'drogerie/waesche', name: 'Wäsche', icon: '🧺' },
+    { id: 'drogerie/papier', name: 'Papier, Folien & Beutel', icon: '🧻' },
+  ] },
+  { id: 'tabak', name: 'Tabak & Zubehör', icon: '🚬' },
+  { id: 'kleidung', name: 'Kleidung & Reise', icon: '👕', children: [
+    { id: 'kleidung/kleider', name: 'Kleidung', icon: '👕' },
+    { id: 'kleidung/reise', name: 'Reisezubehör', icon: '🧳' },
   ] },
   { id: 'baumarkt', name: 'Baumarkt & Werkzeug', icon: '🛠️' },
   { id: 'elektro', name: 'Elektrogeräte', icon: '🔌' },
@@ -44,27 +73,50 @@ const CATS = [
 ];
 const CAT_BY_ID = {};
 (function walk(list, parent) { list.forEach(c => { c.parent = parent; CAT_BY_ID[c.id] = c; if (c.children) walk(c.children, c); }); })(CATS, null);
-const catName = id => { const c = CAT_BY_ID[id]; return c ? (c.parent ? c.parent.name + ' › ' : '') + c.name : 'Sonstiges'; };
-/* Stichwörter für die automatische Zuordnung neuer Punkte (Teilwort, klein geschrieben) */
+const catName = id => { let c = CAT_BY_ID[id]; if (!c) return 'Sonstiges'; const p = []; for (; c; c = c.parent) p.unshift(c.name); return p.join(' › '); };
+/* Stichwörter für die automatische Zuordnung neuer Punkte (Teilwort, klein geschrieben; das längste passende gewinnt) */
 const CAT_WORDS = {
-  'lm/gemuese': ['tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'salat', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'mais', 'erbse', 'bohne', 'rucola', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado'],
-  'lm/obst': ['apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst'],
-  'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'butter', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne'],
-  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'leberwurst', 'camembert', 'frischkäse'],
-  'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'thunfisch', 'garnele', 'bratwurst', 'würstchen', 'geschnetzeltes'],
-  'lm/streich': ['nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'margarine', 'aufstrich', 'erdnussbutter'],
-  'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla'],
-  'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'reis', 'mehl', 'zucker', 'salz', 'pfeffer', 'gewürz', 'öl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'dose', 'konserve', 'passierte', 'tomatenmark', 'ketchup', 'senf', 'mayo', 'gnocchi', 'klöße', 'suppe', 'tkp', 'tiefkühl', 'pizza', 'müsli', 'cornflakes', 'haferflocken', 'linsen', 'stärke', 'backpulver', 'hefe', 'speisen', 'proviant'],
-  'lm/suess': ['süß', 'schoko', 'chips', 'snack', 'keks', 'gummibär', 'bonbon', 'streusel', 'colakracher', 'eis', 'nüsse', 'flips', 'salzstangen'],
-  'getraenke': ['apfelsaft', 'orangensaft', 'multivitaminsaft', 'traubensaft', 'wasser', 'cola', 'fanta', 'sprite', 'spezi', 'bier', 'wein', 'sekt', 'saft', 'tee', 'kaffee', 'limo', 'gin', 'tonic', 'whisky', 'vodka', 'schorle', 'eistee', 'energy'],
-  'drogerie/pflege': ['deo', 'dusch', 'shampoo', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'tampon', 'binden', 'pflaster', 'sonnencreme', 'lotion'],
-  'drogerie/haushalt': ['klopapier', 'toilettenpapier', 'küchenrolle', 'reiniger', 'spüli', 'spülmittel', 'tabs', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'waschmittel', 'weichspüler', 'wc', 'schwamm', 'lappen', 'reinigungstücher', 'kerze'],
-  'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack'],
-  'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank'],
-  'angeln/geraet': ['rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein'],
-  'angeln/koeder': ['köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator'],
-  'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher'],
-  'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo'],
+  'lm/gemuese': ['tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'erbse', 'bohne', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado', 'süßkartoffel', 'frühlingszwiebel', 'spargel', 'fenchel'],
+  'lm/obst': ['apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst', 'clementine', 'grapefruit'],
+  'lm/kraeuter': ['salat', 'rucola', 'eisberg', 'feldsalat', 'petersilie', 'basilikum', 'schnittlauch', 'koriander', 'dill', 'minze', 'kräuter', 'romana'],
+  'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'butter', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'margarine', 'alpro'],
+  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse'],
+  'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'garnele', 'bratwurst', 'geschnetzeltes', 'sucuk', 'kotelett', 'filet'],
+  'lm/streich': ['nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'müsli', 'cornflakes', 'haferflocken', 'granola', 'leberwurst'],
+  'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla', 'zwieback'],
+  'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'lasagne', 'reis', 'gnocchi', 'klöße', 'linsen', 'couscous', 'bulgur', 'quinoa', 'kartoffelpüree', 'semmelbrösel', 'paniermehl', 'speisen', 'proviant'],
+  'lm/konserven': ['dose', 'konserve', 'im glas', 'eingelegt', 'eingemacht'],
+  'lm/konserven/gemuese': ['geschälte tomaten', 'gehackte tomaten', 'tomaten geschält', 'tomaten gehackt', 'tomaten passiert', 'passierte', 'stückige tomaten', 'kidney', 'mais', 'kichererbse', 'weiße bohnen', 'baked beans', 'erbsen und möhren', 'erbsen & möhren', 'tomatenmark'],
+  'lm/konserven/obst': ['pfirsiche', 'schattenmorelle', 'apfelmus', 'kompott', 'fruchtcocktail', 'mandarin-orangen', 'aprikosen', 'preiselbeere'],
+  'lm/konserven/sauer': ['gewürzgurke', 'cornichon', 'oliven', 'rote bete', 'sauerkraut', 'silberzwiebel', 'kapern', 'peperoni', 'jalapeño', 'jalapeno', 'mixed pickles', 'rotkohl', 'getrocknete tomaten'],
+  'lm/konserven/fisch': ['thunfisch', 'sardine', 'makrele', 'hering', 'rollmops', 'brathering', 'sardelle', 'ölsardine'],
+  'lm/konserven/fleisch': ['würstchen', 'wiener', 'corned beef', 'frühstücksfleisch', 'leberkäse', 'schmalz'],
+  'lm/konserven/fertig': ['ravioli', 'eintopf', 'chili con carne', 'suppe', 'terrine', 'fertiggericht', 'instant'],
+  'lm/wuerzen': ['salz', 'pfeffer', 'gewürz', 'paprikapulver', 'öl', 'olivenöl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'fond', 'ketchup', 'senf', 'mayo', 'mayonnaise', 'remoulade', 'sojasoße', 'soßenbinder', 'grillsoße', 'curry', 'zimt', 'oregano'],
+  'lm/backen': ['mehl', 'zucker', 'backpulver', 'hefe', 'stärke', 'vanillezucker', 'puderzucker', 'kakaopulver', 'backmischung', 'kuvertüre', 'gelatine', 'streusel', 'natron', 'mandeln gemahlen'],
+  'lm/tk': ['tiefkühl', 'tk ', 'tkp', 'pizza', 'pommes', 'fischstäbchen', 'kroketten', 'rahmspinat', 'eiswürfel', 'eis', 'flammkuchen'],
+  'lm/suess': ['süßes', 'süßigkeit', 'schoko', 'chips', 'snack', 'keks', 'gummibär', 'fruchtgummi', 'bonbon', 'colakracher', 'nüsse', 'erdnüsse', 'flips', 'salzstangen', 'nachos', 'popcorn', 'kaugummi', 'riegel', 'cracker'],
+  'getraenke': ['getränk'],
+  'getraenke/wasser': ['wasser', 'sprudel'],
+  'getraenke/soft': ['apfelsaft', 'orangensaft', 'o-saft', 'multivitaminsaft', 'traubensaft', 'cola', 'fanta', 'sprite', 'spezi', 'saft', 'limo', 'schorle', 'eistee', 'energy', 'tonic', 'ginger ale', 'nektar'],
+  'getraenke/bier': ['bier', 'radler', 'pils', 'weizen', 'alster'],
+  'getraenke/wein': ['wein', 'sekt', 'prosecco', 'champagner', 'secco', 'rosé'],
+  'getraenke/spirit': ['gin tonic', 'gin', 'whisky', 'whiskey', 'vodka', 'wodka', 'rum', 'likör', 'schnaps', 'korn', 'jägermeister', 'aperol', 'tequila', 'ouzo'],
+  'getraenke/heiss': ['tee', 'kaffee', 'espresso', 'kakao', 'kaffeepads', 'kapseln', 'cappuccino', 'kaffeesahne', 'kaffeeweißer'],
+  'drogerie/pflege': ['deo', 'dusch', 'shampoo', 'spülung', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'wattestäbchen', 'tampon', 'binden', 'sonnencreme', 'lotion', 'haarspray', 'haargel', 'aftershave', 'bodylotion', 'lippenpflege', 'mundspülung', 'parfum', 'nagelschere', 'bart'],
+  'drogerie/gesundheit': ['medizin', 'medikament', 'tabletten', 'pflaster', 'ibuprofen', 'paracetamol', 'aspirin', 'nasenspray', 'halsbonbon', 'vitamin', 'fieberthermometer', 'desinfektion', 'verband', 'schlafmaske', 'cpap', 'kondome'],
+  'drogerie/haushalt': ['reiniger', 'spüli', 'spülmittel', 'tabs', 'wc', 'schwamm', 'lappen', 'reinigungstücher', 'entkalker', 'glasreiniger', 'scheuermilch', 'klarspüler', 'spülmaschinensalz', 'kerze', 'teelicht', 'feuerzeug'],
+  'drogerie/waesche': ['waschmittel', 'weichspüler', 'fleckentferner', 'hygienespüler', 'wäsche', 'farbfangtücher'],
+  'drogerie/papier': ['klopapier', 'toilettenpapier', 'küchenrolle', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'gefrierbeutel', 'servietten', 'zewa', 'butterbrotpapier'],
+  'tabak': ['tabak', 'turnbox', 'kimme', 'blättchen', 'papers', 'filter', 'zigarette', 'stopfer', 'drehmaschine', 'tips'],
+  'kleidung/kleider': ['pullover', 't-shirt', 'shirt', 'socken', 'unterhose', 'unterwäsche', 'hose', 'jeans', 'jacke', 'schuhe', 'schlafanzug', 'pyjama', 'badehose', 'gürtel', 'hemd', 'kleidung'],
+  'kleidung/reise': ['kulturbeutel', 'koffer', 'rucksack', 'reisepass', 'ausweis', 'reiseadapter', 'nackenkissen', 'sonnenbrille', 'handtuch', 'reisetasche'],
+  'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack', 'schraubendreher', 'akkuschrauber'],
+  'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'headset', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank', 'trimmer', 'smartwatch'],
+  'angeln/geraet': ['rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein', 'angelschnur', 'blei', 'wirbel', 'pose', 'hakenlöser', 'abhakmatte'],
+  'angeln/koeder': ['köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator', 'mais für', 'pellets', 'lockstoff', 'gummifisch', 'blinker', 'wobbler'],
+  'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher', 'kühlakku', 'stirnlampe', 'campingtisch', 'liege', 'heringe', 'kartusche'],
+  'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo', 'regenhose', 'watstiefel'],
 };
 function guessCat(title, hasSubs) {
   const known = state && state.known[norm(title)];
@@ -112,11 +164,12 @@ const itemsOf = id => state.items.filter(i => i.listId === id);
 function remember(title, subs, isSub) {
   const k = norm(title);
   if (!k) return;
+  const isNew = !state.known[k];
   const e = state.known[k] || { title: title.trim(), count: 0, last: 0 };
   e.title = title.trim();
   e.count++;
   e.last = Date.now();
-  if (isSub) e.sub = true;
+  if (isSub) { if (isNew) e.sub = true; } // was schon im Katalog steht, bleibt dort, auch wenn es als Zutat benutzt wird
   else delete e.sub;
   if (subs && subs.length) e.subs = subs.slice();
   state.known[k] = e;
@@ -352,7 +405,7 @@ function knownMenu(key) {
   const k = state.known[key]; if (!k) return;
   const where = state.items.filter(i => norm(i.title) === key).map(i => listById(i.listId)).filter(Boolean);
   openSheet(`<h3>${esc(k.title)}</h3>
-    <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count || 1}× verwendet${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
+    <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count ? k.count + '× verwendet' : 'noch nicht verwendet'}${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
     <button class="opt" data-a="adopt">＋ In diese Liste übernehmen</button>
     <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(knownCat(k)))}</button>
     <button class="opt danger" data-a="forget">🗑️ Aus dem Katalog entfernen</button>`, sh => {
@@ -437,7 +490,7 @@ function renderSuggest() {
       return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.item.title, q)}<small>erledigt${n ? ` · ${n} Unterpunkte` : ''}</small></span><span class="tag">wieder aufnehmen</span></button>`;
     }
     const subs = s.k.subs && s.k.subs.length ? s.k.subs : null;
-    return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.k.title, q)}<small>${subs ? subs.length + ' Unterpunkte: ' + esc(subs.join(', ')) : s.k.count + '× verwendet'}</small></span><span class="tag">übernehmen</span></button>`;
+    return `<button type="button" class="${cls}" data-sg="${i}"><span class="t">${hl(s.k.title, q)}<small>${subs ? subs.length + ' Unterpunkte: ' + esc(subs.join(', ')) : (s.k.count ? s.k.count + '× verwendet' : 'aus dem Katalog · ' + esc(catName(knownCat(s.k))))}</small></span><span class="tag">übernehmen</span></button>`;
   }).join('');
   box.hidden = false;
 }
@@ -474,7 +527,7 @@ function renderSearch() {
   $('#search-hint').textContent = !q ? 'Suchbegriff eingeben.' : res.length ? `${res.length} bekannte Punkte${l ? ` · „Hinzufügen“ fügt zu „${l.name}“ hinzu` : ''}` : 'Keine bekannten Punkte gefunden.';
   $('#search-results').innerHTML = res.map(({ key, k }) => {
     const where = [...new Set(state.items.filter(i => norm(i.title) === key).map(i => (listById(i.listId) || {}).name).filter(Boolean))];
-    const info = [`${k.count}× verwendet`, k.subs && k.subs.length ? `${k.subs.length} Unterpunkte` : '', k.sub ? 'als Unterpunkt' : '', where.length ? 'in ' + where.join(', ') : ''].filter(Boolean).join(' · ');
+    const info = [k.count ? `${k.count}× verwendet` : 'aus dem Katalog', k.subs && k.subs.length ? `${k.subs.length} Unterpunkte` : '', k.sub ? 'als Unterpunkt' : '', where.length ? 'in ' + where.join(', ') : ''].filter(Boolean).join(' · ');
     return `<li><span class="t">${hl(k.title, q)}<small>${esc(info)}</small></span>
       ${l ? `<button data-add="${esc(key)}">Hinzufügen</button>` : ''}<button class="forget" data-forget="${esc(key)}" title="Aus bekannten Punkten entfernen">✕</button></li>`;
   }).join('');

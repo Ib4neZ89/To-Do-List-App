@@ -149,7 +149,9 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .grp-body{list-style:none;margin:6px 0 0;padding:0}
 .grp.lvl2{margin-left:14px}
 .grp.lvl2 .grp-head{background:rgba(255,255,255,.09);font-size:15px;min-height:42px}
-.grp.lvl1>.grp-body>.item,.grp.lvl2>.grp-body>.item{margin-left:14px}
+.grp.lvl3{margin-left:14px}
+.grp.lvl3 .grp-head{background:rgba(255,255,255,.06);font-size:14px;min-height:40px}
+.grp.lvl1>.grp-body>.item,.grp.lvl2>.grp-body>.item,.grp.lvl3>.grp-body>.item{margin-left:14px}
 #sheet .cat-opt.sel{background:var(--accent-soft);font-weight:600}
 
 /* Katalog bekannter Punkte im Erledigt-Bereich, Filter */
