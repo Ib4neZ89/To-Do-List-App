@@ -147,7 +147,7 @@ const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? k.cat : guessCat(k.title, k.
 
 /* ---------- Daten ---------- */
 let state = load();
-const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), showMenu: false, menuList: localStorage.getItem('todo-ui-menulist') || '', menuTiles: localStorage.getItem('todo-ui-menuview') !== 'list' };
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), showMenu: false, menuList: localStorage.getItem('todo-ui-menulist') || '', menuTiles: localStorage.getItem('todo-ui-menuview') !== 'list', menuFav: localStorage.getItem('todo-ui-menufav') === '1', favEdit: false };
 const saveCatOpen = () => localStorage.setItem('todo-ui-cats', JSON.stringify([...ui.catOpen]));
 let undoSnap = null, toastTimer = null;
 
@@ -402,11 +402,14 @@ function catalog(filterList) {
 }
 function knownHtml(e, here) {
   const n = (e.k.subs || []).length;
+  if (ui.favEdit) return `<li class="item known pick ${e.k.fav ? 'fav' : ''}" data-k="${esc(e.key)}"><div class="row">
+    <button class="favbtn" data-act="fav" aria-pressed="${!!e.k.fav}" aria-label="Favorit">${e.k.fav ? '♥' : '♡'}</button>
+    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="fav"><div class="t">${esc(e.k.title)}</div></div></div></li>`;
   const st = here ? (here.done ? 'erledigt in dieser Liste' : 'steht offen in dieser Liste') : '';
   const meta = [n ? `${n} Unterpunkte` : '', st].filter(Boolean).join(' · ');
   return `<li class="item known ${here && !here.done ? 'here' : ''}" data-k="${esc(e.key)}"><div class="row">
     <button class="check add ${here && !here.done ? 'on' : ''}" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
-    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
+    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}${e.k.fav && !ui.menuFav ? ' <span class="favmark" title="Favorit">♥</span>' : ''}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
     <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
 }
 /* Kachel: großes Icon, darunter die Bezeichnung; Antippen übernimmt, ⋮ öffnet das Menü */
@@ -414,30 +417,45 @@ function knownTile(e, here) {
   const n = (e.k.subs || []).length;
   const st = here ? (here.done ? 'erledigt' : 'offen') : '';
   const tip = [e.k.title, n ? `${n} Unterpunkte` : '', here ? (here.done ? 'in dieser Liste erledigt' : 'steht offen in dieser Liste') : ''].filter(Boolean).join(' · ');
+  if (ui.favEdit) return `<li class="tile known pick ${e.k.fav ? 'fav' : ''}" data-k="${esc(e.key)}">
+    <button class="tile-main" data-act="fav" aria-pressed="${!!e.k.fav}" aria-label="${esc(e.k.title)} – Favorit ${e.k.fav ? 'entfernen' : 'setzen'}">
+      ${iconHtml(e.k.title, knownCat(e.k))}<span class="tl">${esc(e.k.title)}</span><span class="favbadge" aria-hidden="true">${e.k.fav ? '♥' : '♡'}</span></button></li>`;
   return `<li class="tile known ${st ? 'st-' + st : ''}" data-k="${esc(e.key)}">
     <button class="tile-main" data-act="adopt" title="${esc(tip)}" aria-label="${esc(tip)} – in diese Liste übernehmen">
       ${iconHtml(e.k.title, knownCat(e.k))}<span class="tl">${esc(e.k.title)}</span>
-      ${st === 'offen' ? '<span class="badge on" aria-hidden="true">✓</span>' : st === 'erledigt' ? '<span class="badge" aria-hidden="true">↺</span>' : ''}${n ? `<span class="nsub">${n}</span>` : ''}
+      ${st === 'offen' ? '<span class="badge on" aria-hidden="true">✓</span>' : st === 'erledigt' ? '<span class="badge" aria-hidden="true">↺</span>' : ''}${n ? `<span class="nsub">${n}</span>` : ''}${e.k.fav && !ui.menuFav ? '<span class="favmark" aria-hidden="true">♥</span>' : ''}
     </button>
     <button class="tile-more" data-act="kmenu" aria-label="Mehr zu ${esc(e.k.title)}">⋮</button></li>`;
 }
 function renderMenu(items) {
   if (ui.menuList && !listById(ui.menuList)) ui.menuList = '';
   const all = catalog('');
-  const entries = ui.menuList ? catalog(ui.menuList) : all;
+  const nFav = all.filter(e => e.k.fav).length, favOnly = ui.menuFav && !ui.favEdit;
+  let entries = ui.menuList ? catalog(ui.menuList) : all;
+  if (favOnly) entries = entries.filter(e => e.k.fav);
   const tg = $('#menu-toggle'), sel = $('#menu-filter');
   tg.hidden = !all.length;
   tg.classList.toggle('open', ui.showMenu);
-  $('#menu-count').textContent = entries.length + (ui.menuList ? ` von ${all.length}` : '');
+  $('#menu-count').textContent = entries.length + (ui.menuList || favOnly ? ` von ${all.length}` : '');
   sel.hidden = tg.hidden || !ui.showMenu;
   sel.innerHTML = `<option value="">Alle Listen</option>` + state.lists.map(l => `<option value="${l.id}" ${l.id === ui.menuList ? 'selected' : ''}>${esc((l.emoji ? l.emoji + ' ' : '') + l.name)}</option>`).join('');
   sel.classList.toggle('on', !!ui.menuList);
   const here = {}; items.forEach(i => { const k = norm(i.title); if (!here[k] || !i.done) here[k] = i; });
   $('#menu-items').hidden = !ui.showMenu;
   const vt = $('#menu-view'); vt.hidden = sel.hidden; vt.textContent = ui.menuTiles ? '☰' : '▦'; vt.title = ui.menuTiles ? 'Als Liste anzeigen' : 'Als Kacheln anzeigen';
+  const fb = $('#menu-fav'); fb.hidden = sel.hidden; fb.classList.toggle('on', ui.menuFav); fb.textContent = ui.menuFav ? '♥' : '♡';
+  fb.title = ui.menuFav ? 'Alle Einträge zeigen' : 'Nur Favoriten zeigen'; fb.setAttribute('aria-pressed', ui.menuFav);
   $('#menu-items').classList.toggle('tiled', ui.menuTiles);
+  $('#menu-items').classList.toggle('picking', ui.favEdit);
   const cell = ui.menuTiles ? knownTile : knownHtml;
-  $('#menu-items').innerHTML = ui.showMenu ? (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: cell(e, here[e.key]) })), 'm:', ui.menuTiles) || '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>') : '';
+  const nUsed = all.filter(e => e.k.count > 0).length;
+  const bar = ui.favEdit
+    ? `<li class="fav-bar edit"><div class="fb-t"><b>♥ Favoriten wählen</b><span>Antippen markiert oder entfernt · ${nFav} gewählt</span></div>
+       <div class="fb-a"><button type="button" data-fav="used" title="Alles, was schon einmal in einer Liste stand">＋ Alle benutzten (${nUsed})</button>${nFav ? '<button type="button" data-fav="none">Keine</button>' : ''}<button type="button" class="primary" data-fav="done">Fertig</button></div></li>`
+    : ui.menuFav ? `<li class="fav-bar"><div class="fb-t"><b>♥ Nur Favoriten</b><span>${nFav ? `${nFav} Favoriten · übrige Einträge und leere Rubriken ausgeblendet` : 'Noch keine Favoriten festgelegt'}</span></div>
+       <div class="fb-a"><button type="button" class="${nFav ? '' : 'primary'}" data-fav="edit">✎ Auswahl</button></div></li>` : '';
+  const empty = favOnly ? (nFav ? '<li class="hint menu-empty">Keine Favoriten in dieser Liste.</li>' : '') : '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>';
+  $('#menu-items').innerHTML = ui.showMenu ? bar + (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: cell(e, here[e.key]) })), 'm:', ui.menuTiles) || empty) : '';
 }
 
 /* Rubriken als aufklappbare Gruppen (Untergruppen ebenso); prefix trennt den Auf-/Zu-Zustand von Erledigt und Katalog */
@@ -487,14 +505,32 @@ function knownMenu(key) {
     <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count ? k.count + '× verwendet' : 'noch nicht verwendet'}${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
     <button class="opt" data-a="adopt">＋ In diese Liste übernehmen</button>
     <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(knownCat(k)))}</button>
+    <button class="opt" data-a="fav">${k.fav ? '♡ Kein Favorit mehr' : '♥ Als Favorit markieren'}</button>
     <button class="opt danger" data-a="forget">🗑️ Aus dem Katalog entfernen</button>`, sh => {
     sh.querySelector('[data-a=adopt]').onclick = () => { closeSheet(); adoptKnown(key); };
     sh.querySelector('[data-a=cat]').onclick = () => catPicker(null, k);
+    sh.querySelector('[data-a=fav]').onclick = () => { closeSheet(); toggleFav(key); };
     sh.querySelector('[data-a=forget]').onclick = () => {
       closeSheet(); snapshot(); delete state.known[key]; save(); render();
       toast(`„${k.title}“ aus dem Katalog entfernt`, true);
     };
   });
+}
+
+/* Favoriten: Markierung am Katalogeintrag (wird mit abgeglichen) */
+function toggleFav(key) {
+  const k = state.known[key]; if (!k) return;
+  if (k.fav) delete k.fav; else k.fav = true;
+  save(); renderList();
+  if (!ui.favEdit) toast(k.fav ? `„${k.title}“ ist jetzt Favorit` : `„${k.title}“ ist kein Favorit mehr`);
+}
+function favAction(a) {
+  const all = Object.values(state.known).filter(k => !k.sub);
+  if (a === 'edit') { ui.favEdit = true; }
+  else if (a === 'done') { ui.favEdit = false; ui.menuFav = true; localStorage.setItem('todo-ui-menufav', '1'); }
+  else if (a === 'used') { snapshot(); all.forEach(k => { if (k.count > 0) k.fav = true; }); save(); }
+  else if (a === 'none') { if (!confirm('Alle Favoriten entfernen?')) return; snapshot(); all.forEach(k => delete k.fav); save(); }
+  renderList();
 }
 
 function scrollToItem(id) {
@@ -766,17 +802,19 @@ $('#list-title').onclick = () => { const l = listById(ui.list); if (l) listEdito
 $('#btn-back').onclick = () => { ui.view = 'home'; render(); };
 $('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view = ui.list ? 'list' : 'home'; render(); };
 $('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
-$('#menu-toggle').onclick = () => { ui.showMenu = !ui.showMenu; renderList(); };
+$('#menu-toggle').onclick = () => { ui.showMenu = !ui.showMenu; if (!ui.showMenu) ui.favEdit = false; renderList(); };
+$('#menu-fav').onclick = () => { ui.menuFav = !ui.menuFav; ui.favEdit = false; localStorage.setItem('todo-ui-menufav', ui.menuFav ? '1' : ''); renderList(); };
 $('#menu-view').onclick = () => { ui.menuTiles = !ui.menuTiles; localStorage.setItem('todo-ui-menuview', ui.menuTiles ? 'tiles' : 'list'); renderList(); };
 $('#menu-filter').onchange = e => { ui.menuList = e.target.value; localStorage.setItem('todo-ui-menulist', ui.menuList); renderList(); };
 
 function onItemsClick(e) {
+  const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); favAction(f.dataset.fav); return; }
   const g = e.target.closest('[data-cat]');
   if (g) { const id = g.dataset.cat; if (ui.catOpen.has(id)) ui.catOpen.delete(id); else ui.catOpen.add(id); saveCatOpen(); renderList(); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   e.stopPropagation();
   const li = btn.closest('.item, .tile'); const id = li && li.dataset.id;
-  if (li && li.dataset.k !== undefined) { if (btn.dataset.act === 'kmenu') knownMenu(li.dataset.k); else adoptKnown(li.dataset.k); return; }
+  if (li && li.dataset.k !== undefined) { const a = btn.dataset.act; if (a === 'fav') toggleFav(li.dataset.k); else if (a === 'kmenu') knownMenu(li.dataset.k); else adoptKnown(li.dataset.k); return; }
   switch (btn.dataset.act) {
     case 'toggle': toggleItem(id); break;
     case 'expand': toggleExpand(id); break;

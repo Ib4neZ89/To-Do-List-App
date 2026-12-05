@@ -1,5 +1,5 @@
 :root{
-  --accent:#2b7a5a; --accent-dark:#21604a; --accent-soft:#e3f2ea;
+  --accent:#2b7a5a; --accent-dark:#21604a; --accent-soft:#e3f2ea; --fav:#e0457b;
   --bg:#f4f5f4; --card:#fff; --fg:#1d1f1e; --muted:#6b716e; --line:#e2e5e3;
   --done:#8a908d; --link:#1a6fd8; --danger:#c43c3c;
   --radius:10px; --safe-b:env(safe-area-inset-bottom,0px);
@@ -151,7 +151,9 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 
 /* Katalog bekannter Punkte im Erledigt-Bereich, Filter */
 .menu-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;border-top:1px solid color-mix(in srgb,var(--on-page) 25%,transparent);padding-top:4px}
-.menu-filter{margin-left:auto;color:var(--on-page);font-size:14px;padding:7px 10px;border-radius:16px;border:0;background:var(--grp);max-width:60%}
+.menu-filter{margin-left:auto;color:var(--on-page);font-size:14px;padding:7px 8px;border-radius:16px;border:0;background:var(--grp);max-width:60%;min-width:0}
+@media (max-width:520px){.menu-filter{max-width:31%;font-size:13px}.menu-bar #menu-toggle{padding-right:2px;white-space:nowrap}.menu-bar .menu-view{width:34px}}
+@media (max-width:400px){.menu-bar{gap:5px}.menu-bar #menu-toggle{font-size:14px;gap:5px}.menu-filter{max-width:27%}.menu-bar .menu-view{width:32px}}
 .menu-filter option{color:#222}
 .menu-filter.on{background:#fff;color:var(--accent-dark);font-weight:600}
 .menu-empty{color:var(--on-page);opacity:.85;padding:8px 6px;list-style:none}
@@ -197,6 +199,29 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .tile .badge.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tile .nsub{position:absolute;bottom:5px;right:6px;font-size:11px;color:var(--muted)}
 .tile.st-offen{opacity:.75}
+
+/* Favoriten im Katalog: ♥-Schalter, Leiste, Auswahlmodus (Farben aus dem Stil: --lc, --tile, --card) */
+.menu-fav{font-size:19px}
+.menu-fav.on{background:var(--card);color:var(--fav)}
+.fav-bar{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px;padding:10px 12px;border-radius:var(--radius);background:var(--card);color:var(--fg);border-left:5px solid var(--fav);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fav-bar.edit{border:2px dashed var(--fav);border-left-width:5px;border-left-style:solid}
+.fav-bar .fb-t{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fav-bar .fb-t b{color:var(--fav);font-size:15px}
+.fav-bar .fb-t span{font-size:13px;color:var(--muted)}
+.fav-bar .fb-a{display:flex;flex-wrap:wrap;gap:6px}
+.fav-bar button{padding:7px 12px;border-radius:16px;font-size:14px;background:var(--accent-soft);color:var(--accent-dark)}
+.fav-bar button.primary{background:var(--fav);color:#fff;font-weight:600}
+.favmark{color:var(--fav);font-size:13px}
+.tile .favmark{position:absolute;top:6px;left:8px;font-size:13px}
+.tile.st-offen .favmark,.tile.st-erledigt .favmark{left:30px}
+.tile.pick .tile-main{border:2px solid transparent}
+.tile.pick:not(.fav){opacity:.6}
+.tile.pick.fav .tile-main{border-color:var(--fav);background:color-mix(in srgb,var(--fav) 10%,var(--tile))}
+.tile .favbadge{position:absolute;top:4px;right:7px;font-size:18px;color:var(--fav);line-height:1}
+.tile.pick:not(.fav) .favbadge{color:var(--muted)}
+.item.pick:not(.fav){opacity:.6}
+.favbtn{flex:none;width:40px;height:40px;font-size:22px;color:var(--muted);display:grid;place-items:center}
+.item.pick.fav .favbtn{color:var(--fav)}
 
 /* ================= Stile =================
    Gemeinsamer Aufbau der Startseite; jeder Stil blendet ein, was er braucht. */
@@ -288,7 +313,7 @@ body[data-theme=welle]{--grad:linear-gradient(135deg,#1e9e78,#2f6fd6);--bg:#f4f6
 [data-theme=welle] .subs-toggle{background:var(--lcs);color:var(--fg)}
 
 /* ---------- Stil 5: Dunkel & Leuchtfarben ---------- */
-body[data-theme=dunkel]{color-scheme:dark;--bg:#14161c;--card:#1c1f27;--fg:#eef0f6;--muted:#8b90a0;--line:#2a2e3a;--done:#6c7180;--link:#7fb0ff;--accent:#22d3b0;--accent-dark:#7ff0d8;--accent-soft:rgba(34,211,176,.14);--page:#14161c;--on-page:#c9ccd8;--grp:#1f222b;--grp2:#1b1e26;--grp3:#191c23;--grp-fg:#eef0f6;--head:#14161c;--tile:#1f222b;--chk:#5a6070;--field:#1f222b;--radius:20px}
+body[data-theme=dunkel]{color-scheme:dark;--fav:#ff5fa2;--bg:#14161c;--card:#1c1f27;--fg:#eef0f6;--muted:#8b90a0;--line:#2a2e3a;--done:#6c7180;--link:#7fb0ff;--accent:#22d3b0;--accent-dark:#7ff0d8;--accent-soft:rgba(34,211,176,.14);--page:#14161c;--on-page:#c9ccd8;--grp:#1f222b;--grp2:#1b1e26;--grp3:#191c23;--grp-fg:#eef0f6;--head:#14161c;--tile:#1f222b;--chk:#5a6070;--field:#1f222b;--radius:20px}
 [data-theme=dunkel] #sidebar{background:var(--page);border-right-color:var(--line)}
 [data-theme=dunkel] .side-head{padding:22px 12px 6px 22px}
 [data-theme=dunkel] .side-head h1{font-size:28px}
