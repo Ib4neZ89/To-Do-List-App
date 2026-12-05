@@ -11,19 +11,20 @@ Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (a
 - Wichtig-Stern: markierte Punkte stehen oben
 - Rezepte/Punkte mit Unterpunkten sind eingeklappt („▸ 9 Unterpunkte · ausklappen“), ausgeklappt mit Schaltfläche „▴ Einklappen“
 - Rubriken (bis zu drei Ebenen, angelehnt an Online-Supermärkte, plus eigene): Lebensmittel (Rezepte; Obst & Gemüse › Gemüse, Obst,
-  Salat & Kräuter; Molkerei & Eier; Käse & Aufschnitt; Fleisch & Fisch (frisch); Brot & Backwaren; Streichgut & Frühstück; Nudeln, Reis &
+  Salat & Kräuter; Molkerei & Eier; Käse, Wurst & Feinkost; Fleisch & Fisch (frisch); Brot & Backwaren; Streichgut; Müsli & Cerealien; Nudeln, Reis &
   Getreide; Konserven & Gläser › Gemüse & Hülsenfrüchte, Obst & Kompott, Sauer Eingelegtes, Fischkonserven, Fleisch & Wurst, Suppen &
   Fertiggerichte; Saucen, Öle & Gewürze; Backzutaten; Tiefkühl; Süßes & Snacks), Getränke (Wasser, Softdrinks & Säfte, Bier, Wein & Sekt,
-  Spirituosen, Kaffee/Tee/Kakao), Drogerie & Haushalt (Körperpflege, Gesundheit & Medizin, Putzen & Spülen, Wäsche, Papier/Folien/Beutel),
+  Spirituosen, Kaffee/Tee/Kakao), Drogerie & Haushalt (Körperpflege, Gesundheit & Medizin, Putzen & Haushalt, Wäsche, Papier/Folien/Beutel),
   Tabak & Zubehör, Kleidung & Reise, Baumarkt & Werkzeug, Elektrogeräte, Angeln & Camping (Angelzeug, Köder & Futter, Camping & Lager,
   Kleidung & Wetterschutz), Sonstiges. Gruppen und Untergruppen lassen sich ein- und ausklappen.
-- Der Katalog ist mit rund 800 typischen Artikeln vorbefüllt („aus dem Katalog“, noch nicht verwendet); sie erscheinen auch als Vorschläge beim Tippen.
+- Der Katalog ist mit rund 800 typischen Artikeln (geprüft auf Zuordnung und Dopplungen, zu Spezielles weggelassen) vorbefüllt („aus dem Katalog“, noch nicht verwendet); sie erscheinen auch als Vorschläge beim Tippen.
 - Was „Dose“, „Glas“, „Konserve“ oder „eingelegt“ im Namen trägt, landet automatisch unter Konserven & Gläser (nie bei frischem Obst/Gemüse).
   Neue Punkte werden per Stichwort einsortiert; ändern über ⋮ → „Rubrik“ (die App merkt sich die Wahl für den Punkt).
 - „Erledigt“ zeigt nur die in dieser Liste erledigten Punkte (nach Rubriken).
 - Darunter „📖 Katalog“: alle bekannten Punkte aller Listen in allen Rubriken zum Durchstöbern; Antippen (＋) übernimmt
   einen Punkt samt Unterpunkten in die aktuelle Liste. Filter nach Liste: nur Punkte, die in dieser Liste schon vorkamen
   (offen, erledigt oder früher einmal), samt ihrer Rubriken. Der Filter wird je Gerät gemerkt.
+- Katalog als Kacheln (Icon, darunter die Bezeichnung): auf dem Handy 3 Spalten, am PC mehr – etwa doppelt so viele Einträge je Bildschirm wie als Liste. Antippen übernimmt, ⋮ öffnet das Menü, ✓ = steht offen, ↺ = hier erledigt. Umschalter ▦/☰ neben dem Filter (je Gerät gemerkt).
 - Icons: jede Rubrik und Unterrubrik hat ein Symbol; Punkte und Unterpunkte bekommen ein Symbol per Stichwort (icons.js),
   sonst blass das Rubrik-Symbol. Batterien sind maßstabsgetreu gezeichnet (AA, AAA, C, 9-V-Block, Knopfzelle), damit man
   die Größen vergleichen kann.

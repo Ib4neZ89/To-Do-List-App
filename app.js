@@ -23,10 +23,11 @@ const CATS = [
       { id: 'lm/kraeuter', name: 'Salat & Kräuter', icon: '🌿' },
     ] },
     { id: 'lm/milch', name: 'Molkerei & Eier', icon: '🥛' },
-    { id: 'lm/aufschnitt', name: 'Käse & Aufschnitt', icon: '🧀' },
+    { id: 'lm/aufschnitt', name: 'Käse, Wurst & Feinkost', icon: '🧀' },
     { id: 'lm/fleisch', name: 'Fleisch & Fisch (frisch)', icon: '🥩' },
     { id: 'lm/brot', name: 'Brot & Backwaren', icon: '🥖' },
-    { id: 'lm/streich', name: 'Streichgut & Frühstück', icon: '🧈' },
+    { id: 'lm/streich', name: 'Streichgut', icon: '🧈' },
+    { id: 'lm/fruehstueck', name: 'Müsli & Cerealien', icon: '🥣' },
     { id: 'lm/vorrat', name: 'Nudeln, Reis & Getreide', icon: '🍝' },
     { id: 'lm/konserven', name: 'Konserven & Gläser', icon: '🥫', children: [
       { id: 'lm/konserven/gemuese', name: 'Gemüse & Hülsenfrüchte', icon: '🫘' },
@@ -52,7 +53,7 @@ const CATS = [
   { id: 'drogerie', name: 'Drogerie & Haushalt', icon: '🧴', children: [
     { id: 'drogerie/pflege', name: 'Körperpflege', icon: '🧼' },
     { id: 'drogerie/gesundheit', name: 'Gesundheit & Medizin', icon: '💊' },
-    { id: 'drogerie/haushalt', name: 'Putzen & Spülen', icon: '🧽' },
+    { id: 'drogerie/haushalt', name: 'Putzen & Haushalt', icon: '🧽' },
     { id: 'drogerie/waesche', name: 'Wäsche', icon: '🧺' },
     { id: 'drogerie/papier', name: 'Papier, Folien & Beutel', icon: '🧻' },
   ] },
@@ -76,19 +77,20 @@ const CAT_BY_ID = {};
 const catName = id => { let c = CAT_BY_ID[id]; if (!c) return 'Sonstiges'; const p = []; for (; c; c = c.parent) p.unshift(c.name); return p.join(' › '); };
 /* Stichwörter für die automatische Zuordnung neuer Punkte (Teilwort, klein geschrieben; das längste passende gewinnt) */
 const CAT_WORDS = {
-  'lm/gemuese': ['tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'erbse', 'bohne', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado', 'süßkartoffel', 'frühlingszwiebel', 'spargel', 'fenchel'],
-  'lm/obst': ['apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst', 'clementine', 'grapefruit'],
+  'lm/gemuese': ['rote bete', 'tomate', 'paprika', 'gurke', 'zwiebel', 'kartoffel', 'knoblauch', 'möhre', 'karotte', 'zucchini', 'brokkoli', 'blumenkohl', 'spinat', 'lauch', 'porree', 'champignon', 'pilz', 'kohl', 'aubergine', 'erbse', 'bohne', 'radieschen', 'sellerie', 'kürbis', 'ingwer', 'suppengemüse', 'avocado', 'süßkartoffel', 'frühlingszwiebel', 'spargel', 'fenchel'],
+  'lm/obst': ['rhabarber', 'apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst', 'clementine', 'grapefruit'],
   'lm/kraeuter': ['salat', 'rucola', 'eisberg', 'feldsalat', 'petersilie', 'basilikum', 'schnittlauch', 'koriander', 'dill', 'minze', 'kräuter', 'romana'],
   'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'alpro'],
-  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse'],
+  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse', 'fleischsalat', 'eiersalat', 'kartoffelsalat', 'krautsalat', 'feinkost'],
   'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'garnele', 'bratwurst', 'geschnetzeltes', 'sucuk', 'kotelett', 'filet'],
-  'lm/streich': ['butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'müsli', 'cornflakes', 'haferflocken', 'granola', 'leberwurst'],
+  'lm/streich': ['butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'leberwurst', 'pflaumenmus', 'sirup'],
+  'lm/fruehstueck': ['müsli', 'cornflakes', 'haferflocken', 'granola', 'cerealien', 'flakes', 'porridge', 'knuspermüsli', 'schokomüsli'],
   'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla', 'zwieback'],
   'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'lasagne', 'reis', 'gnocchi', 'klöße', 'linsen', 'couscous', 'bulgur', 'quinoa', 'kartoffelpüree', 'semmelbrösel', 'paniermehl', 'speisen', 'proviant'],
   'lm/konserven': ['dose', 'konserve', 'im glas', 'eingelegt', 'eingemacht'],
   'lm/konserven/gemuese': ['geschälte tomaten', 'gehackte tomaten', 'tomaten geschält', 'tomaten gehackt', 'tomaten passiert', 'passierte', 'stückige tomaten', 'kidney', 'mais', 'kichererbse', 'weiße bohnen', 'baked beans', 'erbsen und möhren', 'erbsen & möhren', 'tomatenmark'],
   'lm/konserven/obst': ['pfirsiche', 'schattenmorelle', 'apfelmus', 'kompott', 'fruchtcocktail', 'mandarin-orangen', 'aprikosen', 'preiselbeere'],
-  'lm/konserven/sauer': ['gewürzgurke', 'gurken im glas', 'saure gurke', 'cornichon', 'oliven', 'rote bete', 'sauerkraut', 'silberzwiebel', 'kapern', 'peperoni', 'jalapeño', 'jalapeno', 'mixed pickles', 'rotkohl im glas', 'getrocknete tomaten'],
+  'lm/konserven/sauer': ['gewürzgurke', 'gurken im glas', 'saure gurke', 'cornichon', 'oliven', 'sauerkraut', 'silberzwiebel', 'kapern', 'peperoni', 'jalapeño', 'jalapeno', 'mixed pickles', 'rotkohl im glas', 'rote bete im glas', 'rote bete glas', 'getrocknete tomaten'],
   'lm/konserven/fisch': ['thunfisch', 'sardine', 'makrele', 'hering', 'rollmops', 'brathering', 'sardelle', 'ölsardine'],
   'lm/konserven/fleisch': ['würstchen', 'wiener', 'corned beef', 'frühstücksfleisch', 'leberkäse', 'schmalz'],
   'lm/konserven/fertig': ['ravioli', 'eintopf', 'chili con carne', 'suppe', 'terrine', 'fertiggericht', 'instant'],
@@ -145,7 +147,7 @@ const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? k.cat : guessCat(k.title, k.
 
 /* ---------- Daten ---------- */
 let state = load();
-const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), showMenu: false, menuList: localStorage.getItem('todo-ui-menulist') || '' };
+const ui = { list: state.ui.list, view: state.ui.list ? 'list' : 'home', expanded: new Set(), showDone: false, sel: -1, suggestions: [], catOpen: new Set(JSON.parse(localStorage.getItem('todo-ui-cats') || '[]')), showMenu: false, menuList: localStorage.getItem('todo-ui-menulist') || '', menuTiles: localStorage.getItem('todo-ui-menuview') !== 'list' };
 const saveCatOpen = () => localStorage.setItem('todo-ui-cats', JSON.stringify([...ui.catOpen]));
 let undoSnap = null, toastTimer = null;
 
@@ -355,6 +357,18 @@ function knownHtml(e, here) {
     ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
     <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
 }
+/* Kachel: großes Icon, darunter die Bezeichnung; Antippen übernimmt, ⋮ öffnet das Menü */
+function knownTile(e, here) {
+  const n = (e.k.subs || []).length;
+  const st = here ? (here.done ? 'erledigt' : 'offen') : '';
+  const tip = [e.k.title, n ? `${n} Unterpunkte` : '', here ? (here.done ? 'in dieser Liste erledigt' : 'steht offen in dieser Liste') : ''].filter(Boolean).join(' · ');
+  return `<li class="tile known ${st ? 'st-' + st : ''}" data-k="${esc(e.key)}">
+    <button class="tile-main" data-act="adopt" title="${esc(tip)}" aria-label="${esc(tip)} – in diese Liste übernehmen">
+      ${iconHtml(e.k.title, knownCat(e.k))}<span class="tl">${esc(e.k.title)}</span>
+      ${st === 'offen' ? '<span class="badge on" aria-hidden="true">✓</span>' : st === 'erledigt' ? '<span class="badge" aria-hidden="true">↺</span>' : ''}${n ? `<span class="nsub">${n}</span>` : ''}
+    </button>
+    <button class="tile-more" data-act="kmenu" aria-label="Mehr zu ${esc(e.k.title)}">⋮</button></li>`;
+}
 function renderMenu(items) {
   if (ui.menuList && !listById(ui.menuList)) ui.menuList = '';
   const all = catalog('');
@@ -368,18 +382,22 @@ function renderMenu(items) {
   sel.classList.toggle('on', !!ui.menuList);
   const here = {}; items.forEach(i => { const k = norm(i.title); if (!here[k] || !i.done) here[k] = i; });
   $('#menu-items').hidden = !ui.showMenu;
-  $('#menu-items').innerHTML = ui.showMenu ? (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: knownHtml(e, here[e.key]) })), 'm:') || '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>') : '';
+  const vt = $('#menu-view'); vt.hidden = sel.hidden; vt.textContent = ui.menuTiles ? '☰' : '▦'; vt.title = ui.menuTiles ? 'Als Liste anzeigen' : 'Als Kacheln anzeigen';
+  $('#menu-items').classList.toggle('tiled', ui.menuTiles);
+  const cell = ui.menuTiles ? knownTile : knownHtml;
+  $('#menu-items').innerHTML = ui.showMenu ? (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: cell(e, here[e.key]) })), 'm:', ui.menuTiles) || '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>') : '';
 }
 
 /* Rubriken als aufklappbare Gruppen (Untergruppen ebenso); prefix trennt den Auf-/Zu-Zustand von Erledigt und Katalog */
-function treeHtml(entries, prefix) {
+function treeHtml(entries, prefix, tiles) {
   const by = {};
   entries.forEach(e => (by[e.cat] = by[e.cat] || []).push(e.html));
   const count = c => (by[c.id] || []).length + (c.children || []).reduce((s, x) => s + count(x), 0);
   const group = (c, level) => {
     const n = count(c); if (!n) return '';
     const id = prefix + c.id, open = ui.catOpen.has(id);
-    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (by[c.id] || []).join('') : '';
+    const own = (by[c.id] || []).join('');
+    const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (tiles && own ? `<li class="tilewrap"><ul class="tiles">${own}</ul></li>` : own) : '';
     return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${id}" aria-expanded="${open}">
       <span class="chev">${open ? '▾' : '▸'}</span>${c.icon ? `<span class="gi">${c.icon}</span>` : ''}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
       ${open ? `<ul class="grp-body">${inner}</ul>` : ''}</li>`;
@@ -695,6 +713,7 @@ $('#btn-back').onclick = () => { ui.view = 'home'; render(); };
 $('#btn-search-back').onclick = () => { $('#global-search').value = ''; ui.view = ui.list ? 'list' : 'home'; render(); };
 $('#done-toggle').onclick = () => { ui.showDone = !ui.showDone; renderList(); };
 $('#menu-toggle').onclick = () => { ui.showMenu = !ui.showMenu; renderList(); };
+$('#menu-view').onclick = () => { ui.menuTiles = !ui.menuTiles; localStorage.setItem('todo-ui-menuview', ui.menuTiles ? 'tiles' : 'list'); renderList(); };
 $('#menu-filter').onchange = e => { ui.menuList = e.target.value; localStorage.setItem('todo-ui-menulist', ui.menuList); renderList(); };
 
 function onItemsClick(e) {
@@ -702,7 +721,7 @@ function onItemsClick(e) {
   if (g) { const id = g.dataset.cat; if (ui.catOpen.has(id)) ui.catOpen.delete(id); else ui.catOpen.add(id); saveCatOpen(); renderList(); return; }
   const btn = e.target.closest('[data-act]'); if (!btn) return;
   e.stopPropagation();
-  const li = btn.closest('.item'); const id = li && li.dataset.id;
+  const li = btn.closest('.item, .tile'); const id = li && li.dataset.id;
   if (li && li.dataset.k !== undefined) { if (btn.dataset.act === 'kmenu') knownMenu(li.dataset.k); else adoptKnown(li.dataset.k); return; }
   switch (btn.dataset.act) {
     case 'toggle': toggleItem(id); break;
@@ -873,7 +892,8 @@ async function syncNow() {
       const r = await readRemote();
       const remote = r.data || { lists: [], items: [], known: {}, deleted: {} };
       // neues Gerät ohne eigene Einträge: Stand aus dem Repo übernehmen statt die Startliste dazuzumischen
-      const merged = state.fresh && r.data ? merge({ lists: [], items: [], known: {}, deleted: {}, ui: state.ui }, remote) : merge(state, remote);
+      const pristine = state.fresh || (state.lists.length === 1 && !state.items.length && !Object.keys(state.known).length); // nur die unberührte Startliste
+      const merged = pristine && r.data ? merge({ lists: [], items: [], known: {}, deleted: {}, ui: state.ui }, remote) : merge(state, remote);
       if (canon(merged) !== canon(state)) adopt(merged);
       if (r.data && canon(merged) === canon(remote)) break;
       if (!r.sha) await ensureBranch();

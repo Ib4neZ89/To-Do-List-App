@@ -179,3 +179,23 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .done .ico.dim{opacity:.25}
 .ico.svg svg.pic{width:26px;height:26px}
 .subitem .ico.svg svg.pic{width:22px;height:22px}
+
+/* Katalog als Kacheln: auf dem Handy 3 Spalten, am PC entsprechend mehr */
+.menu-view{color:#fff;font-size:18px;width:38px;height:34px;border-radius:16px;background:rgba(255,255,255,.16)}
+.menu-view:hover{background:rgba(255,255,255,.26)}
+.tilewrap{list-style:none;margin:0 0 6px 14px}
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px}
+.tile{position:relative;background:rgba(255,255,255,.88);border-radius:var(--radius);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tile-main{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;min-height:88px;padding:10px 6px 8px;color:var(--fg);text-align:center;border-radius:inherit}
+.tile-main:hover{background:var(--accent-soft)}
+.tile-main:active{transform:scale(.97)}
+.tile .ico{margin:0;width:auto;height:36px;font-size:28px}
+.tile .ico.svg svg{height:36px;width:18px}
+.tile .ico.svg svg.pic{width:32px;height:32px}
+.tile .tl{font-size:13px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;hyphens:auto}
+.tile-more{position:absolute;top:0;right:0;width:28px;height:30px;color:var(--muted);font-size:16px;border-radius:0 var(--radius) 0 8px}
+.tile-more:hover{background:rgba(0,0,0,.06)}
+.tile .badge{position:absolute;top:5px;left:5px;width:20px;height:20px;border-radius:50%;font-size:12px;line-height:20px;background:#fff;color:var(--muted);border:1px solid rgba(0,0,0,.15)}
+.tile .badge.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tile .nsub{position:absolute;bottom:5px;right:6px;font-size:11px;color:var(--muted)}
+.tile.st-offen{opacity:.75}
