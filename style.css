@@ -351,3 +351,5 @@ body[data-theme=dunkel]{color-scheme:dark;--fav:#ff5fa2;--bg:#14161c;--card:#1c1
 [data-theme=dunkel] .menu-filter option{color:#eee;background:#1f222b}
 [data-theme=dunkel] .empty-view{background:var(--page)}
 [data-theme=dunkel] .done .ico:not(.svg){opacity:.45}
+#sheet .hint{color:var(--muted);opacity:1;margin:4px 20px 12px;font-size:14px}
+#sheet .app-ver{text-align:center;font-size:12px;margin:10px 20px 2px}

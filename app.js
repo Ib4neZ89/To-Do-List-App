@@ -730,13 +730,16 @@ function itemMenu(id) {
   });
 }
 
+/* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
+const APP_VERSION = '13';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
     <button class="opt" data-a="gh">☁️ Speicher im GitHub-Repo${sync.cfg ? ' (verbunden)' : ''}</button>
     <button class="opt" data-a="export">⬇️ Sicherung herunterladen</button>
     <button class="opt" data-a="import">⬆️ Sicherung einspielen</button>
-    <button class="opt" data-a="info">ℹ️ ${state.lists.length} Listen · ${state.items.length} Punkte · ${Object.keys(state.known).length} bekannte Punkte</button>`, sh => {
+    <button class="opt" data-a="info">ℹ️ ${state.lists.length} Listen · ${state.items.length} Punkte · ${Object.keys(state.known).length} bekannte Punkte</button>
+    <p class="hint app-ver">App-Version ${APP_VERSION} · ${Object.keys(ICON_PNG).length + CAT_PNG.size} gezeichnete Icons</p>`, sh => {
     sh.querySelector('[data-a=theme]').onclick = themeSheet;
     sh.querySelector('[data-a=gh]').onclick = ghSettings;
     sh.querySelector('[data-a=export]').onclick = () => {
