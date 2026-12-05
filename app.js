@@ -469,7 +469,7 @@ function treeHtml(entries, prefix, tiles) {
     const own = (by[c.id] || []).join('');
     const inner = open ? (c.children || []).map(x => group(x, level + 1)).join('') + (tiles && own ? `<li class="tilewrap"><ul class="tiles">${own}</ul></li>` : own) : '';
     return `<li class="grp lvl${level} ${open ? 'open' : ''}"><button class="grp-head" data-cat="${id}" aria-expanded="${open}">
-      <span class="chev">${open ? '▾' : '▸'}</span>${c.icon ? `<span class="gi">${c.icon}</span>` : ''}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
+      <span class="chev">${open ? '▾' : '▸'}</span>${catIcon(c)}<span class="gn">${esc(c.name)}</span><span class="gc">${n}</span></button>
       ${open ? `<ul class="grp-body">${inner}</ul>` : ''}</li>`;
   };
   return CATS.map(c => group(c, 1)).join('');
@@ -477,7 +477,7 @@ function treeHtml(entries, prefix, tiles) {
 function catPicker(it, known) {
   const title = it ? it.title : known.title;
   const cur = it ? itemCat(it) : knownCat(known);
-  const opt = (c, lvl) => `<button class="opt cat-opt ${c.id === cur ? 'sel' : ''}" style="padding-left:${20 + (lvl - 1) * 22}px" data-setcat="${c.id}">${c.icon || '·'} ${esc(c.name)}${c.id === cur ? ' ✓' : ''}</button>` + (c.children || []).map(x => opt(x, lvl + 1)).join('');
+  const opt = (c, lvl) => `<button class="opt cat-opt ${c.id === cur ? 'sel' : ''}" style="padding-left:${20 + (lvl - 1) * 22}px" data-setcat="${c.id}">${catIcon(c, 'ci') || '·'} ${esc(c.name)}${c.id === cur ? ' ✓' : ''}</button>` + (c.children || []).map(x => opt(x, lvl + 1)).join('');
   openSheet(`<h3>Rubrik für „${esc(title)}“</h3>${CATS.map(c => opt(c, 1)).join('')}`, sh => {
     sh.querySelectorAll('[data-setcat]').forEach(b => b.onclick = () => {
       snapshot();

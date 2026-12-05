@@ -252,6 +252,13 @@ function emojiFor(title) {
   for (const [k, words] of Object.entries(ICON_PNG)) for (const w of words) if (w.length >= len && hit(w)) { best = { png: k }; len = w.length; }
   return best;
 }
+/* Gezeichnete Rubrik-Icons (icons/cat-<id mit - statt />.webp); fehlt eins, gilt das Emoji der Rubrik */
+const CAT_PNG = new Set(["drogerie", "getraenke", "getraenke/bier", "getraenke/heiss", "getraenke/soft", "getraenke/spirit", "getraenke/wasser", "getraenke/wein", "lm", "lm/aufschnitt", "lm/backen", "lm/brot", "lm/fleisch", "lm/fruehstueck", "lm/gemuese", "lm/konserven", "lm/konserven/fertig", "lm/konserven/fisch", "lm/konserven/fleisch", "lm/konserven/gemuese", "lm/konserven/obst", "lm/konserven/sauer", "lm/kraeuter", "lm/milch", "lm/obst", "lm/og", "lm/rezepte", "lm/streich", "lm/suess", "lm/tk", "lm/vorrat", "lm/wuerzen"]);
+function catIcon(c, cls = 'gi') {
+  if (!c) return '';
+  if (CAT_PNG.has(c.id)) return `<span class="${cls} img"><img src="icons/cat-${c.id.replace(/\//g, '-')}.webp" alt="" loading="lazy" decoding="async"></span>`;
+  return c.icon ? `<span class="${cls}">${c.icon}</span>` : '';
+}
 /* HTML für das Icon eines Titels; fallbackCat = Rubrik-id für das blasse Ersatzsymbol (nur Punkte) */
 function iconHtml(title, fallbackCat) {
   const r = SVG_RULES.find(x => x.re.test(title));
@@ -259,6 +266,6 @@ function iconHtml(title, fallbackCat) {
   const e = emojiFor(title);
   if (e && e.png) return `<span class="ico png"><img src="icons/${e.png}.webp" alt="" loading="lazy" decoding="async"></span>`;
   if (e) return `<span class="ico">${e}</span>`;
-  if (fallbackCat) { const c = CAT_BY_ID[fallbackCat]; const ic = c && (c.icon || (c.parent && c.parent.icon)); if (ic) return `<span class="ico dim">${ic}</span>`; }
+  if (fallbackCat) { let c = CAT_BY_ID[fallbackCat]; if (c && !c.icon && !CAT_PNG.has(c.id)) c = c.parent; const h = catIcon(c, 'ico dim'); if (h) return h; }
   return '<span class="ico"></span>';
 }

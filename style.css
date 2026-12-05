@@ -171,6 +171,11 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .ico{flex:none;width:30px;height:38px;display:grid;place-items:center;font-size:21px;line-height:1;margin-right:4px}
 .ico.dim{opacity:.35;filter:grayscale(.4)}
 .ico.png img{width:32px;height:32px;display:block;object-fit:contain}
+.ico.img img{width:30px;height:30px;display:block}
+.tile .ico.img img{width:38px;height:38px}
+.gi.img{display:inline-grid;place-items:center}
+.gi.img img{width:24px;height:24px;display:block}
+.ci.img img{width:22px;height:22px;display:inline-block;vertical-align:middle;margin-right:2px}
 .subitem .ico.png img{width:24px;height:24px}
 .ico.svg svg{height:38px;width:19px;display:block}
 .subitem .ico{width:26px;font-size:18px}

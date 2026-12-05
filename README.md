@@ -31,7 +31,7 @@ Web-App für Listen mit Unterpunkten, läuft im Browser auf PC und Smartphone (a
   (offen, erledigt oder früher einmal), samt ihrer Rubriken. Der Filter wird je Gerät gemerkt.
 - **Favoriten im Katalog:** ♥ neben dem Filter schaltet „Nur Favoriten“ ein; alle anderen Einträge und dadurch leere Rubriken und Gruppen werden ausgeblendet (je Gerät gemerkt). Festlegen über „✎ Auswahl“: Antippen markiert oder entfernt einen Favoriten, „＋ Alle benutzten“ übernimmt alles, was schon einmal in einer Liste stand; einzeln auch über ⋮. Die Favoriten werden mit dem Repo abgeglichen, gelten also auf allen Geräten. Farbe und Form passen sich dem gewählten Stil an.
 - Katalog als Kacheln (Icon, darunter die Bezeichnung): auf dem Handy 3 Spalten, am PC mehr – etwa doppelt so viele Einträge je Bildschirm wie als Liste. Antippen übernimmt, ⋮ öffnet das Menü, ✓ = steht offen, ↺ = hier erledigt. Umschalter ▦/☰ neben dem Filter (je Gerät gemerkt).
-- Gezeichnete Icons (Ordner `icons/`, 143 Motive als WebP, Zuordnung `ICON_PNG` in icons.js): haben Vorrang vor Emoji, wenn ihr Stichwort mindestens so lang passt; werden vom Service Worker einmal geladen und dann aus dem Cache gezeigt.
+- Gezeichnete Icons (Ordner `icons/`, 143 Artikel-Motive und 32 Rubrik-Icons `cat-…` als WebP, Zuordnung `ICON_PNG`/`CAT_PNG` in icons.js; fehlende Rubriken behalten ihr Emoji): haben Vorrang vor Emoji, wenn ihr Stichwort mindestens so lang passt; werden vom Service Worker einmal geladen und dann aus dem Cache gezeigt.
 - Icons: jede Rubrik und Unterrubrik hat ein Symbol; Punkte und Unterpunkte bekommen ein Symbol per Stichwort (icons.js),
   sonst blass das Rubrik-Symbol. Batterien sind maßstabsgetreu gezeichnet (AA, AAA, C, 9-V-Block, Knopfzelle), damit man
   die Größen vergleichen kann.
