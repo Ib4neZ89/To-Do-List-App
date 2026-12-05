@@ -60,4 +60,4 @@ Keine Installation nötig: `index.html` über einen beliebigen Webserver (https)
 Auf dem Smartphone über „Zum Startbildschirm hinzufügen“ als App installieren.
 
 ## Dateien
-`index.html`, `style.css`, `app.js` (gesamte Logik), `sw.js` (Offline-Cache), `manifest.webmanifest`, `icon.svg`, `icons.js` (Icon-Zuordnung), `icons/` (gezeichnete Icons)
+`index.html`, `style.css`, `app.js` (gesamte Logik), `sw.js` (Offline-Cache), `manifest.webmanifest`, App-Icon (`icon-32/192/512.png`, `icon-maskable-*.png`, `apple-touch-icon.png`), `icons.js` (Icon-Zuordnung), `icons/` (gezeichnete Icons)
