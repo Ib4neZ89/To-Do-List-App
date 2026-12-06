@@ -731,7 +731,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '23';
+const APP_VERSION = '24';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
@@ -1075,11 +1075,51 @@ setInterval(() => { if (sync.cfg && document.visibilityState === 'visible' && Da
 document.addEventListener('visibilitychange', () => { if (sync.cfg) syncNow(); });
 window.addEventListener('online', () => { if (sync.cfg) syncNow(); });
 
+/* ---------- Einkaufsauftrag von außen (z. B. aus der Kochbuch-App) ----------
+   Link: …/#einkauf=<base64url von JSON>  mit
+   {"rezept":"Titel","id":"rezept-id","portionen":4,"zutaten":[{"menge":500,"einheit":"g","zutat":"Mehl"}]}
+   Die App fragt nach, in welche Liste, und legt das Rezept als Punkt mit den Zutaten als Unterpunkten an. */
+function decodeOrder(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  const bin = atob(s), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function zutatText(z) {
+  if (typeof z === 'string') return z.trim();
+  const m = z.menge === null || z.menge === undefined || z.menge === '' ? '' : String(z.menge).replace('.', ',');
+  return [m, (z.einheit || '').trim(), (z.zutat || '').trim()].filter(Boolean).join(' ');
+}
+function handleOrder() {
+  const m = location.hash.match(/[#&]einkauf=([^&]+)/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let o;
+  try { o = decodeOrder(decodeURIComponent(m[1])); } catch (e) { toast('Einkaufsauftrag konnte nicht gelesen werden'); return; }
+  const title = String(o.rezept || '').trim();
+  const subs = (Array.isArray(o.zutaten) ? o.zutaten : []).map(zutatText).filter(Boolean);
+  if (!title) { toast('Einkaufsauftrag ohne Rezeptnamen'); return; }
+  if (!state.lists.length) state.lists.push({ id: uid(), name: 'Einkaufen', emoji: '🛒', created: Date.now() });
+  const def = (state.lists.find(l => /einkauf/i.test(l.name)) || listById(ui.list) || state.lists[0]).id;
+  openSheet(`<h3>🛒 Einkaufsauftrag</h3>
+    <p class="hint"><b>${esc(title)}</b>${o.portionen ? ` · ${esc(o.portionen)} Portionen` : ''} · ${subs.length} Zutaten</p>
+    ${subs.length ? `<p class="hint">${subs.map(esc).join(', ')}</p>` : ''}
+    <div class="field"><select id="ord-list" aria-label="Liste">${state.lists.map(l => `<option value="${l.id}" ${l.id === def ? 'selected' : ''}>${esc((l.emoji ? l.emoji + ' ' : '') + l.name)}</option>`).join('')}</select></div>
+    <div class="actions"><button data-close>Abbrechen</button><button class="primary" id="ord-ok">Übernehmen</button></div>`, sh => {
+    sh.querySelector('#ord-ok').onclick = () => {
+      const lid = sh.querySelector('#ord-list').value;
+      closeSheet(); openList(lid); addItem(title, subs);
+      toast(`„${title}“ mit ${subs.length} Zutaten übernommen`, true);
+    };
+  });
+}
+window.addEventListener('hashchange', handleOrder);
+
 initBase();
 applyTheme();
 render();
 setStatus(sync.cfg ? 'busy' : 'local');
 if (sync.cfg) syncNow();
+handleOrder();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   // Neue Fassung: sobald der neue Service Worker übernimmt, einmal neu laden (nicht beim allerersten Start)
