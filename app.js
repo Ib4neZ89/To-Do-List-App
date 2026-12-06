@@ -16,7 +16,22 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
    Jeder Punkt trägt „cat“ (id der Rubrik); bekannte Punkte merken sich ihre Rubrik für das nächste Mal. */
 const CATS = [
   { id: 'lm', name: 'Lebensmittel', icon: '🍽️', children: [
-    { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳' },
+    { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳', children: [ // Kapitel wie in der Kochbuch-App
+      { id: 'lm/rezepte/grundlagen', name: 'Grundlagen', icon: '📖' },
+      { id: 'lm/rezepte/vorspeisen', name: 'Vorspeisen & Salate', icon: '🥗' },
+      { id: 'lm/rezepte/suppen', name: 'Suppen', icon: '🍲' },
+      { id: 'lm/rezepte/fleisch', name: 'Fleisch', icon: '🥩' },
+      { id: 'lm/rezepte/gefluegel', name: 'Geflügel', icon: '🍗' },
+      { id: 'lm/rezepte/fisch', name: 'Fisch', icon: '🐟' },
+      { id: 'lm/rezepte/vegetarisch', name: 'Vegetarisch', icon: '🥦' },
+      { id: 'lm/rezepte/beilagen', name: 'Beilagen', icon: '🥔' },
+      { id: 'lm/rezepte/saucen', name: 'Saucen & Fonds', icon: '🥣' },
+      { id: 'lm/rezepte/grill', name: 'Grill', icon: '🔥' },
+      { id: 'lm/rezepte/brot', name: 'Brot & Teige', icon: '🍞' },
+      { id: 'lm/rezepte/gebaeck', name: 'Gebäck & Torten', icon: '🎂' },
+      { id: 'lm/rezepte/desserts', name: 'Desserts', icon: '🍮' },
+      { id: 'lm/rezepte/anhang', name: 'Anhang', icon: '📎' },
+    ] },
     { id: 'lm/og', name: 'Obst & Gemüse', icon: '🥬', children: [
       { id: 'lm/gemuese', name: 'Gemüse', icon: '🥕' },
       { id: 'lm/obst', name: 'Obst', icon: '🍎' },
@@ -120,9 +135,23 @@ const CAT_WORDS = {
   'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher', 'kühlakku', 'stirnlampe', 'campingtisch', 'liege', 'heringe', 'kartusche'],
   'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo', 'regenhose', 'watstiefel'],
 };
-function guessCat(title, hasSubs) {
+/* Kapitel eines Rezepts: erste passende Regel gewinnt, erst im Titel, dann Fleisch/Fisch/Geflügel in den Zutaten; sonst bleibt es unter „Rezepte“ */
+const REZ_RULES = [
+  ['anhang', /smoothie/], ['brot', /flammkuchen|pizza|brot|brötchen|teig|focaccia/], ['gebaeck', /kuchen|torte|gebäck|plätzchen|muffin|keks/],
+  ['desserts', /dessert|pudding|mousse|tiramisu|creme brul|parfait/], ['suppen', /suppe|eintopf/], ['vorspeisen', /salat|vorspeise|antipast/],
+  ['saucen', /sauce|soße|fond|dressing|pesto/], ['grill', /grill|bbq/], ['fisch', /lachs|fisch|garnele|forelle|thunfisch|scampi/],
+  ['gefluegel', /huhn|hähnchen|hühn|pute|ente|geflügel|chicken/],
+  ['fleisch', /gulasch|bolognese|carbonara|hack|schwein|rind|braten|schnitzel|fleisch|speck|schinken|sucuk|wurst/],
+  ['beilagen', /beilage|püree|kartoffel|reis|knödel|spätzle/], ['vegetarisch', /vegetarisch|vegan/],
+];
+function rezeptCat(title, subs) {
+  const t = norm(title), z = (subs || []).map(x => norm(typeof x === 'string' ? x : (x.title || ''))).join(' | ');
+  const r = REZ_RULES.find(([, re]) => re.test(t)) || REZ_RULES.filter(([c]) => ['fisch', 'gefluegel', 'fleisch'].includes(c)).find(([, re]) => re.test(z));
+  return r ? 'lm/rezepte/' + r[0] : 'lm/rezepte';
+}
+function guessCat(title, hasSubs, subs) {
   const known = state && state.known[norm(title)];
-  if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat;
+  if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat === 'lm/rezepte' ? rezeptCat(title, subs || known.subs) : known.cat;
   const t = ' ' + norm(title) + ' ';
   let best = null, bestLen = 0, inner = null, innerLen = 0; // inner: bester Treffer ohne die bloßen Konserven-Wörter
   Object.entries(CAT_WORDS).forEach(([cat, words]) => words.forEach(w => {
@@ -139,11 +168,12 @@ function guessCat(title, hasSubs) {
            'lm/fleisch': 'lm/konserven/fleisch', 'lm/aufschnitt': 'lm/konserven/fleisch' })[best] || (best && best.startsWith('lm/') ? best : 'lm/konserven');
   }
   // Punkte mit Unterpunkten sind Rezepte – außer ein Stichwort außerhalb der Lebensmittel passt (z. B. Batterien, Getränke)
-  if (hasSubs && (!best || best.startsWith('lm/'))) return 'lm/rezepte';
+  if (hasSubs && (!best || best.startsWith('lm/'))) return rezeptCat(title, subs);
   return best || 'sonstiges';
 }
-const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? it.cat : guessCat(it.title, it.subs && it.subs.length);
-const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? k.cat : guessCat(k.title, k.subs && k.subs.length);
+// „Rezepte“ ohne Kapitel (ältere Einträge) wird ins passende Kapitel einsortiert
+const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? (it.cat === 'lm/rezepte' ? rezeptCat(it.title, it.subs) : it.cat) : guessCat(it.title, it.subs && it.subs.length, it.subs);
+const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? (k.cat === 'lm/rezepte' ? rezeptCat(k.title, k.subs) : k.cat) : guessCat(k.title, k.subs && k.subs.length, k.subs);
 
 /* ---------- Daten ---------- */
 let state = load();
@@ -202,7 +232,7 @@ function addItem(title, subTitles) {
   if (!title || !ui.list) return;
   snapshot();
   const subs = (subTitles || []).map(t => ({ id: uid(), title: t, done: false }));
-  const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs, cat: guessCat(title, subs.length) };
+  const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs, cat: guessCat(title, subs.length, subs) };
   state.items.push(it);
   remember(title, subTitles);
   state.known[norm(title)].cat = it.cat;
@@ -731,7 +761,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '24';
+const APP_VERSION = '25';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
