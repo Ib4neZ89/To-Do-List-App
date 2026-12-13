@@ -137,7 +137,7 @@ const CAT_WORDS = {
 };
 /* Kapitel eines Rezepts: erste passende Regel gewinnt, erst im Titel, dann Fleisch/Fisch/Geflügel in den Zutaten; sonst bleibt es unter „Rezepte“ */
 const REZ_RULES = [
-  ['anhang', /smoothie/], ['grundlagen', /gewürz|marinade|grundrezept|brühe selbst|würzmischung/], ['brot', /flammkuchen|pizza|brot|brötchen|teig|focaccia/], ['gebaeck', /kuchen|torte|gebäck|plätzchen|muffin|keks/],
+  ['anhang', /smoothie/], ['grundlagen', /gewürz|marinade|grundrezept|brühe selbst|würzmischung/], ['brot', /flammkuchen|pizza|brot|brötchen|teig|focaccia/], ['gebaeck', /kuchen|torte|gebäck|plätzchen|muffin|keks|nussecke|brownie|waffel/],
   ['desserts', /dessert|pudding|mousse|tiramisu|creme brul|parfait/], ['suppen', /suppe|eintopf/], ['vorspeisen', /salat|vorspeise|antipast/],
   ['saucen', /sauce|soße|fond|dressing|pesto/], ['grill', /grill|bbq/], ['fisch', /lachs|fisch|garnele|forelle|thunfisch|scampi/],
   ['gefluegel', /huhn|hähnchen|hühn|pute|(^|[^a-zäöüß])ente|geflügel|chicken/],
@@ -761,7 +761,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '26';
+const APP_VERSION = '27';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>

@@ -38,10 +38,6 @@ const SVG_ICONS = {
     <path d="M7.2 13.4 3.4 12M14.8 13.4l3.8-1.4" stroke="#4d8fc4" stroke-width="1" stroke-linecap="round"/>
     <path d="M11 17.6q0 3 3.5 3.6t5.5 1.6" fill="none" stroke="#8d969b" stroke-width="2.2" stroke-linecap="round"/>
     <text x="19.2" y="6.4" font-size="5.5" font-weight="700" fill="#4d8fc4" font-family="sans-serif">z</text>`),
-  // Kimme: kleine Leiste mit V-Nut, in der beim Drehen das Blättchen liegt (Stirnansicht)
-  kimme: () => pic(`<path d="M2.5 9h5.5l4 6 4-6h5.5v9.5a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" fill="#c9965c" stroke="#8a5a2b" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M7.2 7.6 12 14.2l4.8-6.6" fill="none" stroke="#8d969b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M7.2 7.6 12 14.2l4.8-6.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`),
   AA: () => svgWrap(cylinder('AA', (28 - BAT.AA.w) / 2)),
   AAA: () => svgWrap(cylinder('AAA', (28 - BAT.AAA.w) / 2)),
   C: () => svgWrap(cylinder('C', (28 - BAT.C.w) / 2)),
@@ -58,7 +54,6 @@ const SVG_ICONS = {
     <text x="14" y="49.5" font-size="11" font-weight="700" fill="#6b7176" text-anchor="middle" font-family="sans-serif">+</text>`),
 };
 const SVG_RULES = [
-  { re: /\bkimme/i, icon: 'kimme', name: 'Kimme – Leiste mit V-Nut als Ablage für das Blättchen beim Drehen' },
   { re: /\b9 ?V\b|9-volt|e-block/i, icon: '9V', name: '9-V-Block · 26,5 × 17,5 × 48,5 mm' },
   { re: /\b(baby|LR14)\b/i, icon: 'C', name: BAT.C.name + ' · Ø 26,2 × 50 mm' },
 ];
@@ -77,7 +72,7 @@ const ICON_WORDS = {
   '🌭': ['wurst', 'würstchen', 'salami'], '🐟': ['fisch', 'aal', 'brathering', 'hering in', 'matjes', 'lachs', 'thunfisch', 'köfi', 'sardine', 'sardelle', 'makrele', 'rollmops', 'forelle', 'kabeljau'], '🦐': ['garnele'], '🍯': ['honig', 'marmelade', 'konfitüre', 'nutella', 'aufstrich'],
   '🍫': ['schoko', 'süßes', 'süßigkeit', 'süsses'], '🍪': ['keks', 'butterkeks', 'lebkuchen'], '🍦': ['eis'], '🍬': ['bonbon', 'gummi', 'kracher'], '🍿': ['chips', 'snack', 'flips', 'popcorn'], '🍰': ['kuchen'],
   '🧂': ['salz', 'pfeffer', 'gewürz'], '🫒': ['öl', 'olive'], '🥫': ['dose', 'konserve', 'passierte', 'tomatenmark', 'brühe', 'soße', 'sauce', 'fruchtcocktail'], '🌾': ['mehl'],
-  '💧': ['wasser'], '☕': ['kaffee'], '🍵': ['tee'], '🍺': ['bier'], '🍷': ['wein'], '🍾': ['sekt'], '🥣': ['tomatensuppe', 'kartoffelsuppe', 'kartoffelsuppe'], '🍶': ['apfelessig', 'essig'], '🧃': ['saft', 'ananassaft'], '🥤': ['sprite', 'cola', 'coke', 'spezi', 'limo', 'smoothie', 'fanta', 'getränk'],
+  '💧': ['wasser'], '☕': ['kaffee'], '🍵': ['tee'], '🍺': ['bier'], '🍷': ['wein'], '🍾': ['sekt'], '🥣': ['tomatensuppe'], '🍶': ['apfelessig', 'essig'], '🧃': ['saft', 'ananassaft'], '🥤': ['sprite', 'cola', 'coke', 'spezi', 'limo', 'smoothie', 'fanta', 'getränk'],
   '🚿': ['dusch'], '🧴': ['shampoo', 'deo', 'lotion', 'sonnencreme', 'aftershave', 'haarspray', 'creme '], '🪥': ['zahn'], '🪒': ['rasier', 'barttrimmer'],
   '🧼': ['seife'], '🧻': ['klopapier', 'toilettenpapier', 'küchenrolle', 'feuchtie'], '🩹': ['pflaster'], '💊': ['medikament', 'medizin', 'tablette'],
   '🧽': ['schwamm', 'lappen'], '🗑️': ['müll'], '🕯️': ['kerze', 'teelicht'], '🧺': ['waschmittel'], '👝': ['kulturbeutel'],
@@ -95,10 +90,21 @@ const ICON_WORDS = {
   '🪪': ['angelschein', 'ausweis', 'personalausweis'],
   '🧤': ['handschuh'],
   '🦟': ['insektenspray', 'mückenspray'],
-  '': ['weiße bohnen', 'schwarze bohnen'],
 };
 /* Gezeichnete Icons (icons/<schlüssel>.webp): Stichwörter wie bei ICON_WORDS; bei gleich langem Treffer gewinnt das Bild */
 const ICON_PNG = {
+  // Bögen 43/44 (ChatGPT, Auftrag über Session ChatGPT Prompt Expert)
+  'gyros': ["gyros selber machen", "gyros"],
+  'pfannengyros': ["pfannengyros"],
+  'studenten-gyros': ["studenten-gyros", "gyros pita", "pita-gyros"],
+  'gyros-gewuerz': ["gyros-gewürz selber machen", "gyros-gewürz"],
+  'gyros-fertiggewuerz': ["gyros-gewürz: fertigmischung", "gyros-fertiggewürz", "gyrosgewürz", "gyros gewürzsalz"],
+  'kartoffelsuppe': ["kartoffelsuppe"],
+  'weisse-bohnen': ["weiße bohnen", "weisse bohnen"],
+  'schwarze-bohnen': ["schwarze bohnen"],
+  'kimmen': ["kimme"],
+  'nussecken': ["nussecke"],
+  'getraenke-kiste': ["getränke", "getränkekiste", "getränkekasten"],
   'limo': ["limo", "sprite", "zitronenlimo"],
   'tee': ["tee", "teebeutel", "früchtetee"],
   'deo': ["deo", "deoroller", "deodorant"],
@@ -478,7 +484,7 @@ const ICON_PNG = {
   'kaesedip': ["käsedip", "käsesoße"],
   'salsa': ["salsa", "dip-soße"],
   'salatdressing': ["salatdressing", "dressing"],
-  'grillgewuerz': ["grillgewürz", "gyrosgewürz"],
+  'grillgewuerz': ["grillgewürz"],
   'curry-pulver': ["currypulver", "kurkuma"],
   'muskat': ["muskat"],
   'oregano': ["oregano"],
@@ -739,7 +745,7 @@ function emojiFor(title) {
   return best;
 }
 /* Gezeichnete Rubrik-Icons (icons/cat-<id mit - statt />.webp); fehlt eins, gilt das Emoji der Rubrik */
-const CAT_PNG = new Set(["angeln", "angeln/camping", "angeln/geraet", "angeln/kleidung", "angeln/koeder", "baumarkt", "drogerie", "drogerie/gesundheit", "drogerie/haushalt", "drogerie/papier", "drogerie/pflege", "drogerie/waesche", "elektro", "getraenke", "getraenke/bier", "getraenke/heiss", "getraenke/soft", "getraenke/spirit", "getraenke/wasser", "getraenke/wein", "kleidung", "kleidung/kleider", "kleidung/reise", "lm", "lm/aufschnitt", "lm/backen", "lm/brot", "lm/fleisch", "lm/fruehstueck", "lm/gemuese", "lm/konserven", "lm/konserven/fertig", "lm/konserven/fisch", "lm/konserven/fleisch", "lm/konserven/gemuese", "lm/konserven/obst", "lm/konserven/sauer", "lm/kraeuter", "lm/milch", "lm/obst", "lm/og", "lm/rezepte", "lm/streich", "lm/suess", "lm/tk", "lm/vorrat", "lm/wuerzen", "sonstiges", "tabak"]);
+const CAT_PNG = new Set(["angeln", "angeln/camping", "angeln/geraet", "angeln/kleidung", "angeln/koeder", "baumarkt", "drogerie", "drogerie/gesundheit", "drogerie/haushalt", "drogerie/papier", "drogerie/pflege", "drogerie/waesche", "elektro", "getraenke", "getraenke/bier", "getraenke/heiss", "getraenke/soft", "getraenke/spirit", "getraenke/wasser", "getraenke/wein", "kleidung", "kleidung/kleider", "kleidung/reise", "lm", "lm/aufschnitt", "lm/backen", "lm/brot", "lm/fleisch", "lm/fruehstueck", "lm/gemuese", "lm/konserven", "lm/konserven/fertig", "lm/konserven/fisch", "lm/konserven/fleisch", "lm/konserven/gemuese", "lm/konserven/obst", "lm/konserven/sauer", "lm/kraeuter", "lm/milch", "lm/obst", "lm/og", "lm/rezepte", "lm/rezepte/grundlagen", "lm/rezepte/vorspeisen", "lm/rezepte/suppen", "lm/rezepte/fleisch", "lm/rezepte/gefluegel", "lm/rezepte/fisch", "lm/rezepte/vegetarisch", "lm/rezepte/beilagen", "lm/rezepte/saucen", "lm/rezepte/grill", "lm/rezepte/brot", "lm/rezepte/gebaeck", "lm/rezepte/desserts", "lm/rezepte/anhang", "lm/streich", "lm/suess", "lm/tk", "lm/vorrat", "lm/wuerzen", "sonstiges", "tabak"]);
 function catIcon(c, cls = 'gi') {
   if (!c) return '';
   if (CAT_PNG.has(c.id)) return `<span class="${cls} img"><img src="icons/cat-${c.id.replace(/\//g, '-')}.webp" alt="" loading="lazy" decoding="async"></span>`;
