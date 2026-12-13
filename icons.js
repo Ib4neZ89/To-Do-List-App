@@ -105,6 +105,9 @@ const ICON_PNG = {
   'kimmen': ["kimme"],
   'nussecken': ["nussecke"],
   'getraenke-kiste': ["getränke", "getränkekiste", "getränkekasten"],
+  // Bogen 45
+  'haselnuesse': ["haselnüsse", "haselnuss"],
+  'schokoglasur': ["schokoglasur", "kuchenglasur", "schokoladenglasur"],
   'limo': ["limo", "sprite", "zitronenlimo"],
   'tee': ["tee", "teebeutel", "früchtetee"],
   'deo': ["deo", "deoroller", "deodorant"],
@@ -444,7 +447,7 @@ const ICON_PNG = {
   'hummus': ["hummus"],
   'obatzda': ["obatzda"],
   'aufstrich': ["aufstrich", "aufstriche", "tomatenaufstrich"],
-  'schokocreme': ["schokocreme"],
+  'schokocreme': ["schokocreme", "haselnusscreme", "nusscreme"],
   'bulgur': ["bulgur", "quinoa", "couscous"],
   'farfalle': ["farfalle"],
   'rigatoni': ["rigatoni", "penne"],
