@@ -761,7 +761,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '28';
+const APP_VERSION = '29';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
@@ -1077,8 +1077,10 @@ function ghSettings() {
     <div class="field"><label>Repo</label><input id="gh-repo" value="${esc(c.repo)}" autocapitalize="off" spellcheck="false"></div>
     <div class="field"><label>Token</label><input id="gh-token" type="password" value="${esc(c.token)}" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></div>
     <p class="sheet-text" id="gh-msg"></p>
+    ${sync.cfg ? '<button class="opt" id="gh-share">📱 Weiteres Gerät verbinden (QR-Code)</button>' : ''}
     <div class="actions">${sync.cfg ? '<button id="gh-off">Trennen</button>' : '<button data-close>Abbrechen</button>'}<button class="primary" id="gh-ok">Verbinden</button></div>`, sh => {
     const msg = sh.querySelector('#gh-msg');
+    const share = sh.querySelector('#gh-share'); if (share) share.onclick = shareDevice;
     sh.querySelector('#gh-ok').onclick = async () => {
       const cfg = Object.assign({}, c, { owner: sh.querySelector('#gh-owner').value.trim(), repo: sh.querySelector('#gh-repo').value.trim(), token: sh.querySelector('#gh-token').value.trim() });
       if (!cfg.owner || !cfg.repo || !cfg.token) { msg.textContent = 'Bitte alle Felder ausfüllen.'; return; }
@@ -1099,6 +1101,52 @@ function ghSettings() {
     if (off) off.onclick = () => { localStorage.removeItem(GHKEY); sync.cfg = null; setStatus('local'); closeSheet(); toast('Repo getrennt, Daten bleiben auf diesem Gerät'); };
   });
 }
+
+/* Weiteres Gerät verbinden: Link mit den Zugangsdaten im #-Teil (wird nie an einen Server geschickt), als QR-Code
+   zum Abscannen mit dem Handy. Das Token steckt im Code, deshalb nur selbst scannen und nicht weitergeben. */
+const b64u = str => b64e(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function loadQrLib() {
+  return window.qrcode ? Promise.resolve() : new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'qrcode.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc); });
+}
+async function shareDevice() {
+  const c = sync.cfg; if (!c) return;
+  const link = location.origin + location.pathname + '#verbinden=' + b64u(JSON.stringify({ o: c.owner, r: c.repo, b: c.branch, p: c.path, t: c.token }));
+  try { await loadQrLib(); } catch (e) { toast('QR-Code konnte nicht geladen werden (offline?)'); return; }
+  const q = qrcode(0, 'L'); q.addData(link); q.make();
+  openSheet(`<h3>📱 Weiteres Gerät verbinden</h3>
+    <p class="sheet-text">Den Code mit der Kamera des Handys scannen und den Link öffnen. Die App fragt dort einmal nach und gleicht danach automatisch ab – auf allen Geräten derselbe Stand.</p>
+    <div class="qr-box">${q.createSvgTag({ cellSize: 4, margin: 3, scalable: true })}</div>
+    <p class="sheet-text warn">⚠️ Der Code enthält deinen Zugangsschlüssel zum Speicher. Nur selbst scannen, nicht fotografieren, teilen oder weiterschicken.</p>
+    <div class="actions"><button id="qr-copy">Link kopieren</button><button class="primary" data-close>Fertig</button></div>`, sh => {
+    sh.querySelector('#qr-copy').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link kopiert – nur auf eigenen Geräten öffnen'), () => toast('Kopieren nicht möglich'));
+  });
+}
+function handleConnect() {
+  const m = location.hash.match(/[#&]verbinden=([^&]+)/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search); // Token nicht in der Adresszeile stehen lassen
+  let c;
+  try { const o = decodeOrder(decodeURIComponent(m[1])); c = { owner: o.o, repo: o.r, branch: o.b || GH_DEFAULT.branch, path: o.p || GH_DEFAULT.path, token: o.t }; } catch (e) { c = null; }
+  if (!c || !c.owner || !c.repo || !c.token) { toast('Verbindungslink konnte nicht gelesen werden'); return; }
+  const same = sync.cfg && sync.cfg.token === c.token && sync.cfg.repo === c.repo;
+  if (same) { toast('Dieses Gerät ist schon verbunden'); syncNow(); return; }
+  openSheet(`<h3>Mit dem gemeinsamen Speicher verbinden?</h3>
+    <p class="sheet-text">Dieses Gerät gleicht danach seine Listen mit dem Repo <code>${esc(c.owner)}/${esc(c.repo)}</code> ab, wie deine anderen Geräte. Einträge, die schon auf diesem Gerät stehen, bleiben erhalten und werden zusammengeführt.</p>
+    <p class="sheet-text" id="cn-msg"></p>
+    <div class="actions"><button data-close>Abbrechen</button><button class="primary" id="cn-ok">Verbinden</button></div>`, sh => {
+    sh.querySelector('#cn-ok').onclick = async () => {
+      const msg = sh.querySelector('#cn-msg'); msg.textContent = 'Prüfe Zugang …';
+      const old = sync.cfg; sync.cfg = c;
+      try {
+        const repo = await api('');
+        if (!repo) throw Object.assign(new Error('Repo nicht gefunden oder Token ohne Zugriff darauf'), { status: 404 });
+        localStorage.setItem(GHKEY, JSON.stringify(c));
+        closeSheet(); toast('Verbunden – gleicher Stand wie auf deinen anderen Geräten'); syncNow();
+      } catch (e) { sync.cfg = old; msg.textContent = e.status === 401 ? 'Token ungültig oder abgelaufen.' : 'Verbindung fehlgeschlagen: ' + (e.detail || e.message); }
+    };
+  });
+}
+window.addEventListener('hashchange', handleConnect);
 
 /* regelmäßig und beim Zurückkehren zur App abgleichen, damit Änderungen vom anderen Gerät ankommen */
 setInterval(() => { if (sync.cfg && document.visibilityState === 'visible' && Date.now() - sync.last > 25000) syncNow(); }, 30000);
@@ -1149,6 +1197,7 @@ applyTheme();
 render();
 setStatus(sync.cfg ? 'busy' : 'local');
 if (sync.cfg) syncNow();
+handleConnect();
 handleOrder();
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

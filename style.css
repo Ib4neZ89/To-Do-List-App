@@ -356,3 +356,8 @@ body[data-theme=dunkel]{color-scheme:dark;--fav:#ff5fa2;--bg:#14161c;--card:#1c1
 [data-theme=dunkel] .done .ico:not(.svg){opacity:.45}
 #sheet .hint{color:var(--muted);opacity:1;margin:4px 20px 12px;font-size:14px}
 #sheet .app-ver{text-align:center;font-size:12px;margin:10px 20px 2px}
+
+/* QR-Code zum Verbinden weiterer Geräte */
+.qr-box { background: #fff; border-radius: 12px; padding: 10px; width: min(260px, 70vw); margin: 8px auto; }
+.qr-box svg { display: block; width: 100%; height: auto; }
+.sheet-text.warn { color: #b45309; }
