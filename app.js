@@ -14,24 +14,81 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 /* ---------- Rubriken ----------
    Fester Baum (bis 3 Ebenen inkl. der Punkte selbst, z. B. Lebensmittel > Rezepte > Bolognese).
    Jeder Punkt trägt „cat“ (id der Rubrik); bekannte Punkte merken sich ihre Rubrik für das nächste Mal. */
+// REZ-START – generiert von tools/rubriken.py aus der Kochbuch-App (docs/rubriken.json, Stand 20.12.2026); nicht von Hand ändern
+const REZ_TREE = [
+  { id: 'lm/rezepte/grundlagen', name: "Grundlagen", icon: '📖'},
+  { id: 'lm/rezepte/salat', name: "Salat", icon: '🥗', children: [
+    { id: 'lm/rezepte/salat/nudelsalate', name: "Nudelsalate", icon: '🍝'},
+    { id: 'lm/rezepte/salat/blattsalate', name: "Blattsalate", icon: '🥬'},
+  ] },
+  { id: 'lm/rezepte/suppen', name: "Suppen", icon: '🍜', children: [
+    { id: 'lm/rezepte/suppen/gulaschsuppen', name: "Gulaschsuppen", icon: '🍲'},
+    { id: 'lm/rezepte/suppen/partysuppen', name: "Partysuppen", icon: '🎉'},
+  ] },
+  { id: 'lm/rezepte/eintoepfe', name: "Eintöpfe", icon: '🫕'},
+  { id: 'lm/rezepte/fleisch', name: "Fleisch", icon: '🥩', children: [
+    { id: 'lm/rezepte/fleisch/rind', name: "Rind", icon: '🐄', children: [
+      { id: 'lm/rezepte/fleisch/rind/braten', name: "Braten", icon: '🍖'},
+      { id: 'lm/rezepte/fleisch/rind/rouladen', name: "Rouladen", icon: '🌯'},
+    ] },
+    { id: 'lm/rezepte/fleisch/schwein', name: "Schwein", icon: '🐖', children: [
+      { id: 'lm/rezepte/fleisch/schwein/filet', name: "Filet", icon: '🥓'},
+      { id: 'lm/rezepte/fleisch/schwein/gyros', name: "Gyros", icon: '🥙'},
+    ] },
+    { id: 'lm/rezepte/fleisch/gefluegel', name: "Geflügel", icon: '🍗', children: [
+      { id: 'lm/rezepte/fleisch/gefluegel/haehnchen', name: "Hähnchen", icon: '🐔', children: [
+        { id: 'lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel', name: "Keulen und Schenkel", icon: '🍗'},
+      ] },
+      { id: 'lm/rezepte/fleisch/gefluegel/pute', name: "Pute", icon: '🦃'},
+      { id: 'lm/rezepte/fleisch/gefluegel/gans-und-ente', name: "Gans und Ente", icon: '🦢'},
+    ] },
+    { id: 'lm/rezepte/fleisch/hackfleisch', name: "Hackfleisch", icon: '🧆', children: [
+      { id: 'lm/rezepte/fleisch/hackfleisch/hackbraten', name: "Hackbraten", icon: '🍞'},
+    ] },
+    { id: 'lm/rezepte/fleisch/wild', name: "Wild", icon: '🌲', children: [
+      { id: 'lm/rezepte/fleisch/wild/reh', name: "Reh", icon: '🦌', children: [
+        { id: 'lm/rezepte/fleisch/wild/reh/rehkeule', name: "Rehkeule", icon: '🍖'},
+        { id: 'lm/rezepte/fleisch/wild/reh/rehruecken', name: "Rehrücken", icon: '🍖'},
+      ] },
+      { id: 'lm/rezepte/fleisch/wild/hirsch', name: "Hirsch", icon: '🦌'},
+      { id: 'lm/rezepte/fleisch/wild/wildschwein', name: "Wildschwein", icon: '🐖'},
+    ] },
+  ] },
+  { id: 'lm/rezepte/asiatisch', name: "Asiatisch", icon: '🥢', children: [
+    { id: 'lm/rezepte/asiatisch/currys', name: "Currys", icon: '🍛'},
+    { id: 'lm/rezepte/asiatisch/wok-und-pfanne', name: "Wok und Pfanne", icon: '🥘'},
+    { id: 'lm/rezepte/asiatisch/nudeln-und-reis', name: "Nudeln und Reis", icon: '🍜'},
+    { id: 'lm/rezepte/asiatisch/suppen', name: "Suppen", icon: '🍜'},
+    { id: 'lm/rezepte/asiatisch/teigtaschen-und-snacks', name: "Teigtaschen und Snacks", icon: '🥟'},
+  ] },
+  { id: 'lm/rezepte/pasta', name: "Pasta", icon: '🍝'},
+  { id: 'lm/rezepte/pizza', name: "Pizza", icon: '🍕', children: [
+    { id: 'lm/rezepte/pizza/teige', name: "Teige", icon: '🫓'},
+    { id: 'lm/rezepte/pizza/pizza-und-calzone', name: "Pizza und Calzone", icon: '🍕'},
+    { id: 'lm/rezepte/pizza/pizzabroetchen', name: "Pizzabrötchen", icon: '🥯'},
+    { id: 'lm/rezepte/pizza/flammkuchen', name: "Flammkuchen", icon: '🫓'},
+  ] },
+  { id: 'lm/rezepte/auflaeufe', name: "Aufläufe", icon: '🫕', children: [
+    { id: 'lm/rezepte/auflaeufe/nudelauflaeufe', name: "Nudelaufläufe", icon: '🧀'},
+    { id: 'lm/rezepte/auflaeufe/lasagne', name: "Lasagne", icon: '🫕'},
+    { id: 'lm/rezepte/auflaeufe/gemuese', name: "Gemüse", icon: '🥦'},
+  ] },
+  { id: 'lm/rezepte/vegetarisch', name: "Vegetarisch", icon: '🥦'},
+  { id: 'lm/rezepte/dips-dressings-und-sossen', name: "Dips, Dressings und Soßen", icon: '🥣'},
+  { id: 'lm/rezepte/teig-und-backwaren', name: "Teig- und Backwaren", icon: '🍞'},
+  { id: 'lm/rezepte/kuchen-und-teilchen', name: "Kuchen und Teilchen", icon: '🍰'},
+  { id: 'lm/rezepte/desserts', name: "Desserts", icon: '🍮'},
+  { id: 'lm/rezepte/drinks', name: "Drinks", icon: '🥤'},
+  { id: 'lm/rezepte/gewuerze', name: "Gewürze", icon: '🧂', children: [
+    { id: 'lm/rezepte/gewuerze/gewuerzmischungen', name: "Gewürzmischungen", icon: '🧂'},
+  ] },
+  { id: 'lm/rezepte/anhang', name: "Anhang", icon: '📎'},
+];
+const REZ_MAP = { "aioli": "lm/rezepte/dips-dressings-und-sossen", "alt wiener apfelstrudel": "lm/rezepte/desserts", "angeliques schneller nudelauflauf": "lm/rezepte/auflaeufe/nudelauflaeufe", "annas rouladen mit seidenklössen": "lm/rezepte/fleisch/rind/rouladen", "bauerntopf": "lm/rezepte/eintoepfe", "beeren tiramisu": "lm/rezepte/desserts", "bester vegetarischer nudelauflauf": "lm/rezepte/auflaeufe/nudelauflaeufe", "bratnudeln mit rindfleisch": "lm/rezepte/asiatisch/nudeln-und-reis", "cremiger nudelauflauf mit tomaten und mozzarella": "lm/rezepte/auflaeufe/nudelauflaeufe", "cuba libre": "lm/rezepte/drinks", "deftige gulaschsuppe": "lm/rezepte/suppen/gulaschsuppen", "der beste pizzateig": "lm/rezepte/pizza/teige", "die besten pizzabrötchen aller zeiten": "lm/rezepte/pizza/pizzabroetchen", "die echte sauce bolognese": "lm/rezepte/pasta", "die perfekten hamburgerbrötchen": "lm/rezepte/teig-und-backwaren", "die wohl schnellste aioli der welt": "lm/rezepte/dips-dressings-und-sossen", "dornfelder rouladen im römertopf": "lm/rezepte/fleisch/rind/rouladen", "erdbeer tiramisu": "lm/rezepte/desserts", "festliche martins oder weihnachtsgans": "lm/rezepte/fleisch/gefluegel/gans-und-ente", "filettopf": "lm/rezepte/fleisch/schwein/filet", "flammkuchen elsässer art süss oder herzhaft": "lm/rezepte/pizza/flammkuchen", "gebratene nudeln": "lm/rezepte/asiatisch/nudeln-und-reis", "gefüllte bärlauch hähnchen rouladen": "lm/rezepte/fleisch/gefluegel/haehnchen", "gefüllter putenbraten italienischer art": "lm/rezepte/fleisch/gefluegel/pute", "gefüllter putenbraten mit kräuter kruste": "lm/rezepte/fleisch/gefluegel/pute", "gemüse nach gonbao art": "lm/rezepte/asiatisch/wok-und-pfanne", "geschmorter rinderbraten in süss saurer himbeersosse": "lm/rezepte/fleisch/rind/braten", "griechischer zucchini auflauf mit feta": "lm/rezepte/auflaeufe/gemuese", "griechisches tzatziki": "lm/rezepte/dips-dressings-und-sossen", "gulaschsuppe": "lm/rezepte/suppen/gulaschsuppen", "gulaschsuppe budapester art": "lm/rezepte/suppen/gulaschsuppen", "gulaschsuppe la tick": "lm/rezepte/suppen/gulaschsuppen", "gyros gewürz fertigmischungen": "lm/rezepte/gewuerze/gewuerzmischungen", "gyros gewürz selber machen": "lm/rezepte/gewuerze/gewuerzmischungen", "gyros selber machen": "lm/rezepte/fleisch/schwein/gyros", "gänsebraten mit niedrigtemperatur": "lm/rezepte/fleisch/gefluegel/gans-und-ente", "hack käse porree suppe": "lm/rezepte/suppen", "hackbraten auf italienische art": "lm/rezepte/fleisch/hackfleisch/hackbraten", "hackbraten mit kartoffeln in sahne": "lm/rezepte/fleisch/hackfleisch/hackbraten", "hackbraten roulade mit spinat": "lm/rezepte/fleisch/hackfleisch/hackbraten", "hackbraten supersaftig": "lm/rezepte/fleisch/hackfleisch/hackbraten", "heller geflügelfond": "lm/rezepte/grundlagen", "hirsch schmorbraten": "lm/rezepte/fleisch/wild/hirsch", "hähnchen ananas curry mit reis": "lm/rezepte/asiatisch/currys", "hähnchen curry lauch suppe": "lm/rezepte/suppen", "hähnchen süsssauer wie im chinarestaurant": "lm/rezepte/asiatisch/wok-und-pfanne", "hähnchenkeulen mit rosmarinkartoffeln": "lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel", "hähnchenkeulen vom blech": "lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel", "hähnchenschenkel vom blech": "lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel", "italienischer nudelsalat mit getrockneten tomaten und schafskäse": "lm/rezepte/salat/nudelsalate", "italienischer pizzateig": "lm/rezepte/pizza/teige", "japanischer gegrillter lachs mit teriyakisauce": "lm/rezepte/asiatisch/wok-und-pfanne", "jägerschnitzel auflauf": "lm/rezepte/auflaeufe", "klassisches jägerschnitzel": "lm/rezepte/fleisch/schwein", "knusprige hähnchenkeulen aus dem ofen": "lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel", "käse lauch suppe mit hackfleisch": "lm/rezepte/suppen", "käsekuchen mit kirschen und streuseln": "lm/rezepte/kuchen-und-teilchen", "königsberger klopse": "lm/rezepte/fleisch/hackfleisch", "kürbis kartoffeln und hähnchenschenkel aus dem backofen": "lm/rezepte/fleisch/gefluegel/haehnchen/keulen-und-schenkel", "lasagne": "lm/rezepte/auflaeufe/lasagne", "lasagne bolognese": "lm/rezepte/auflaeufe/lasagne", "leckeres salatdressing für alle blattsalate": "lm/rezepte/dips-dressings-und-sossen", "marinierter putenbraten": "lm/rezepte/fleisch/gefluegel/pute", "mediterraner hackbraten mit oregano kartoffeln": "lm/rezepte/fleisch/hackfleisch/hackbraten", "mediterraner nudelsalat mit rucola": "lm/rezepte/salat/nudelsalate", "meine königsberger klopse": "lm/rezepte/fleisch/hackfleisch", "murmels nudelsalat": "lm/rezepte/salat/nudelsalate", "möhren und kartoffeln untereinander rheinische art": "lm/rezepte/eintoepfe", "möhren untereinander": "lm/rezepte/eintoepfe", "neapolitanischer pizzateig": "lm/rezepte/pizza/teige", "nudelauflauf bolognese": "lm/rezepte/auflaeufe/nudelauflaeufe", "nudelauflauf hawaii": "lm/rezepte/auflaeufe/nudelauflaeufe", "nudelauflauf mit spinat und lachs": "lm/rezepte/auflaeufe/nudelauflaeufe", "nudelsalat auf italienisch": "lm/rezepte/salat/nudelsalate", "nussecken": "lm/rezepte/kuchen-und-teilchen", "nutella kirsch käsekuchen": "lm/rezepte/kuchen-und-teilchen", "ofen frikadellen": "lm/rezepte/fleisch/hackfleisch", "omas beste frikadellen": "lm/rezepte/fleisch/hackfleisch", "partysuppe la karin": "lm/rezepte/suppen/partysuppen", "partysuppe la maike": "lm/rezepte/suppen/partysuppen", "penne al arrabbiata vegetarisch": "lm/rezepte/pasta", "pfannengyros": "lm/rezepte/fleisch/schwein/gyros", "pikante thai suppe mit kokos und hühnchen": "lm/rezepte/asiatisch/suppen", "pizza partysuppe": "lm/rezepte/suppen/partysuppen", "pizzabrötchen aufstrich": "lm/rezepte/pizza/pizzabroetchen", "pulled pork vom grill": "lm/rezepte/fleisch/schwein", "putenbraten easy going": "lm/rezepte/fleisch/gefluegel/pute", "ramen japanische nudelsuppe mit hühnerbrühe und schweinefilet": "lm/rezepte/asiatisch/suppen", "rehkeule aus dem gänsebräter nach veras art": "lm/rezepte/fleisch/wild/reh/rehkeule", "rehkeule in backpflaumensosse": "lm/rezepte/fleisch/wild/reh/rehkeule", "rehkeule mit rotweinsauce": "lm/rezepte/fleisch/wild/reh/rehkeule", "rehrücken ausgelöst": "lm/rezepte/fleisch/wild/reh", "rinderbraten ganz einfach": "lm/rezepte/fleisch/rind/braten", "rinderbraten in rotwein": "lm/rezepte/fleisch/rind/braten", "rinderbraten mit balsamico rotwein sauce": "lm/rezepte/fleisch/rind/braten", "rinderbraten mit rotweinsauce": "lm/rezepte/fleisch/rind/braten", "roros gyros im fladenbrot mit tzatzki zwiebeln und krautsalat": "lm/rezepte/fleisch/schwein/gyros", "rouladen": "lm/rezepte/fleisch/rind/rouladen", "rouladen in rotweinsauce": "lm/rezepte/fleisch/rind/rouladen", "salatdressing": "lm/rezepte/dips-dressings-und-sossen", "schinken hack rouladen": "lm/rezepte/fleisch/hackfleisch", "schnelle calzone": "lm/rezepte/pizza/pizza-und-calzone", "schneller flammkuchen": "lm/rezepte/pizza/flammkuchen", "schnelles thai curry mit huhn paprika und feiner erdnussnote": "lm/rezepte/asiatisch/currys", "schnitzel nach wiener art": "lm/rezepte/fleisch/schwein", "schweinefilet im speckmantel": "lm/rezepte/fleisch/schwein/filet", "schweinefleisch süsssauer": "lm/rezepte/asiatisch/wok-und-pfanne", "schweinemedaillons im speckmantel": "lm/rezepte/fleisch/schwein/filet", "sour cream": "lm/rezepte/dips-dressings-und-sossen", "sour cream nach steakhaus art": "lm/rezepte/dips-dressings-und-sossen", "spaghetti carbonara": "lm/rezepte/pasta", "spitzkohl curry": "lm/rezepte/asiatisch/currys", "strassburger auflauf": "lm/rezepte/auflaeufe/nudelauflaeufe", "studenten arrabiata": "lm/rezepte/pasta", "studenten gyros": "lm/rezepte/fleisch/schwein/gyros", "superschnelle pizzabrötchen": "lm/rezepte/pizza/pizzabroetchen", "thai curry": "lm/rezepte/asiatisch/currys", "thai curry erdnuss kokos hühnchen": "lm/rezepte/asiatisch/currys", "thai red curry für mehrere variationen": "lm/rezepte/asiatisch/currys", "tiramisu": "lm/rezepte/desserts", "udon nudeln mit rindfleisch pak choi und röstzwiebeln": "lm/rezepte/asiatisch/nudeln-und-reis", "ungarisches gulasch pörkölt": "lm/rezepte/fleisch/schwein", "veganes soja chicken korma": "lm/rezepte/asiatisch/currys", "vegetarische frikadellen bouletten": "lm/rezepte/vegetarisch", "wildschweingulasch": "lm/rezepte/fleisch/wild/wildschwein", "zucchini carbonara": "lm/rezepte/pasta", "zucchini lasagne": "lm/rezepte/auflaeufe/lasagne" };
+// REZ-END
 const CATS = [
   { id: 'lm', name: 'Lebensmittel', icon: '🍽️', children: [
-    { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳', children: [ // Kapitel wie in der Kochbuch-App
-      { id: 'lm/rezepte/grundlagen', name: 'Grundlagen', icon: '📖' },
-      { id: 'lm/rezepte/vorspeisen', name: 'Vorspeisen & Salate', icon: '🥗' },
-      { id: 'lm/rezepte/suppen', name: 'Suppen', icon: '🍲' },
-      { id: 'lm/rezepte/fleisch', name: 'Fleisch', icon: '🥩' },
-      { id: 'lm/rezepte/gefluegel', name: 'Geflügel', icon: '🍗' },
-      { id: 'lm/rezepte/fisch', name: 'Fisch', icon: '🐟' },
-      { id: 'lm/rezepte/vegetarisch', name: 'Vegetarisch', icon: '🥦' },
-      { id: 'lm/rezepte/beilagen', name: 'Beilagen', icon: '🥔' },
-      { id: 'lm/rezepte/saucen', name: 'Saucen & Fonds', icon: '🥣' },
-      { id: 'lm/rezepte/grill', name: 'Grill', icon: '🔥' },
-      { id: 'lm/rezepte/brot', name: 'Brot & Teige', icon: '🍞' },
-      { id: 'lm/rezepte/gebaeck', name: 'Gebäck & Torten', icon: '🎂' },
-      { id: 'lm/rezepte/desserts', name: 'Desserts', icon: '🍮' },
-      { id: 'lm/rezepte/anhang', name: 'Anhang', icon: '📎' },
-    ] },
+    { id: 'lm/rezepte', name: 'Rezepte', icon: '🍳', children: REZ_TREE }, // Kapitel wie in der Kochbuch-App
     { id: 'lm/og', name: 'Obst & Gemüse', icon: '🥬', children: [
       { id: 'lm/gemuese', name: 'Gemüse', icon: '🥕' },
       { id: 'lm/obst', name: 'Obst', icon: '🍎' },
@@ -135,23 +192,47 @@ const CAT_WORDS = {
   'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher', 'kühlakku', 'stirnlampe', 'campingtisch', 'liege', 'heringe', 'kartusche'],
   'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo', 'regenhose', 'watstiefel'],
 };
-/* Kapitel eines Rezepts: erste passende Regel gewinnt, erst im Titel, dann Fleisch/Fisch/Geflügel in den Zutaten; sonst bleibt es unter „Rezepte“ */
+/* Rubrik eines Rezepts: erst die Zuordnung aus dem Kochbuch (gleicher Titel), dann Stichwortregeln
+   (erste passende gewinnt, erst im Titel, dann Fleischsorten in den Zutaten); sonst bleibt es unter „Rezepte“.
+   Ziel jeder Regel ist ein Pfad unter lm/rezepte/ aus REZ_TREE (tools/rubriken.py prüft das). */
 const REZ_RULES = [
-  ['anhang', /smoothie/], ['grundlagen', /gewürz|marinade|grundrezept|brühe selbst|würzmischung/], ['brot', /flammkuchen|pizza|brot|brötchen|teig|focaccia/], ['gebaeck', /kuchen|torte|gebäck|plätzchen|muffin|keks|nussecke|brownie|waffel/],
-  ['desserts', /dessert|pudding|mousse|tiramisu|creme brul|parfait/], ['suppen', /suppe|eintopf/], ['vorspeisen', /salat|vorspeise|antipast/],
-  ['saucen', /sauce|soße|fond|dressing|pesto/], ['grill', /grill|bbq/], ['fisch', /lachs|fisch|garnele|forelle|thunfisch|scampi/],
-  ['gefluegel', /huhn|hähnchen|hühn|pute|(^|[^a-zäöüß])ente|geflügel|chicken/],
-  ['fleisch', /gyros|gulasch|bolognese|carbonara|hack|schwein|rind|braten|schnitzel|fleisch|speck|schinken|sucuk|wurst/],
-  ['beilagen', /beilage|püree|kartoffel|reis|knödel|spätzle/], ['vegetarisch', /vegetarisch|vegan/],
+  ['drinks', /smoothie|shake|cocktail|bowle|punsch|limonade|eistee/],
+  ['gewuerze/gewuerzmischungen', /gewürz|würzmischung/],
+  ['grundlagen', /fond\b|grundrezept|brühe selbst/],
+  ['pizza/flammkuchen', /flammkuchen/], ['pizza/pizzabroetchen', /pizzabrötchen/], ['pizza/teige', /pizzateig/], ['pizza/pizza-und-calzone', /pizza|calzone/],
+  ['auflaeufe/lasagne', /lasagne/], ['auflaeufe/nudelauflaeufe', /nudelauflauf|nudel-auflauf/], ['auflaeufe/gemuese', /gemüseauflauf|zucchini-auflauf|gratin/], ['auflaeufe', /auflauf/],
+  ['asiatisch/currys', /curry/], ['asiatisch/teigtaschen-und-snacks', /dumpling|gyoza|frühlingsroll|wan ?tan/], ['asiatisch/suppen', /ramen|pho\b|miso/],
+  ['asiatisch/wok-und-pfanne', /\bwok|bami|nasi|chop suey|süß-sauer/], ['asiatisch', /asiatisch|thai|teriyaki|sushi/],
+  ['suppen/gulaschsuppen', /gulaschsuppe/], ['suppen/partysuppen', /partysuppe/], ['eintoepfe', /eintopf/], ['suppen', /suppe/],
+  ['salat/nudelsalate', /nudelsalat/], ['salat', /salat/],
+  ['pasta', /spaghetti|pasta|penne|tagliatelle|bolognese|carbonara|pesto|tortellini|gnocchi/],
+  ['dips-dressings-und-sossen', /\bdip|dressing|soße|sauce|tzatziki|aioli|guacamole/],
+  ['kuchen-und-teilchen', /kuchen|torte|nussecke|teilchen|muffin|brownie|waffel|plätzchen|keks|schnecke/],
+  ['desserts', /dessert|pudding|mousse|tiramisu|panna cotta|crème brûlée/],
+  ['teig-und-backwaren', /brot|brötchen|teig|focaccia|baguette/],
+  ['fleisch/schwein/gyros', /gyros/],
+  ['fleisch/gefluegel/pute', /pute/], ['fleisch/gefluegel/gans-und-ente', /(^|[^a-zäöüß])ente|gans\b|gänse/],
+  ['fleisch/gefluegel/haehnchen/keulen-und-schenkel', /hähnchenkeule|hähnchenschenkel|chicken wings|drumstick/],
+  ['fleisch/gefluegel/haehnchen', /huhn|hähnchen|hühn|chicken|geflügel/],
+  ['fleisch/wild/reh/rehkeule', /rehkeule/], ['fleisch/wild/reh/rehruecken', /rehrücken/], ['fleisch/wild/reh', /(^|[^a-zäöüß])reh/],
+  ['fleisch/wild/hirsch', /hirsch/], ['fleisch/wild/wildschwein', /wildschwein/], ['fleisch/wild', /(^|[^a-zäöüß])wild/],
+  ['fleisch/hackfleisch/hackbraten', /hackbraten/], ['fleisch/hackfleisch', /hack|frikadelle|bulette|köttbullar/],
+  ['fleisch/rind/rouladen', /roulade/], ['fleisch/rind/braten', /rinderbraten|sauerbraten|schmorbraten/], ['fleisch/rind', /rind|beef|steak/],
+  ['fleisch/schwein/filet', /schweinefilet|filet/], ['fleisch/schwein', /schwein|gulasch|schnitzel|kotelett|bratwurst|braten|speck|schinken|sucuk/],
+  ['vegetarisch', /vegetarisch|vegan/],
 ];
+const REZ_MEAT = new Set(['fleisch/schwein/gyros', 'fleisch/gefluegel/pute', 'fleisch/gefluegel/gans-und-ente', 'fleisch/gefluegel/haehnchen', 'fleisch/wild', 'fleisch/hackfleisch', 'fleisch/rind', 'fleisch/schwein']);
+const rezNorm = s => (String(s).toLowerCase().replace(/ß/g, 'ss').replace(/&/g, ' und ').match(/[a-z0-9äöü]+/g) || []).join(' ');
 function rezeptCat(title, subs) {
+  const hit = REZ_MAP[rezNorm(title)];
+  if (hit && CAT_BY_ID[hit]) return hit;
   const t = norm(title), z = (subs || []).map(x => norm(typeof x === 'string' ? x : (x.title || ''))).join(' | ');
-  const r = REZ_RULES.find(([, re]) => re.test(t)) || REZ_RULES.filter(([c]) => ['fisch', 'gefluegel', 'fleisch'].includes(c)).find(([, re]) => re.test(z));
+  const r = REZ_RULES.find(([c, re]) => re.test(t) && CAT_BY_ID['lm/rezepte/' + c]) || REZ_RULES.find(([c, re]) => REZ_MEAT.has(c) && re.test(z));
   return r ? 'lm/rezepte/' + r[0] : 'lm/rezepte';
 }
 function guessCat(title, hasSubs, subs) {
   const known = state && state.known[norm(title)];
-  if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat === 'lm/rezepte' ? rezeptCat(title, subs || known.subs) : known.cat;
+  if (known && known.cat && CAT_BY_ID[known.cat]) return known.cat.startsWith('lm/rezepte') && !known.catSet ? rezeptCat(title, subs || known.subs) : known.cat;
   const t = ' ' + norm(title) + ' ';
   let best = null, bestLen = 0, inner = null, innerLen = 0; // inner: bester Treffer ohne die bloßen Konserven-Wörter
   Object.entries(CAT_WORDS).forEach(([cat, words]) => words.forEach(w => {
@@ -172,8 +253,8 @@ function guessCat(title, hasSubs, subs) {
   return best || 'sonstiges';
 }
 // „Rezepte“ ohne Kapitel (ältere Einträge) wird ins passende Kapitel einsortiert
-const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? (it.cat === 'lm/rezepte' ? rezeptCat(it.title, it.subs) : it.cat) : guessCat(it.title, it.subs && it.subs.length, it.subs);
-const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? (k.cat === 'lm/rezepte' ? rezeptCat(k.title, k.subs) : k.cat) : guessCat(k.title, k.subs && k.subs.length, k.subs);
+const itemCat = it => (it.cat && CAT_BY_ID[it.cat]) ? (it.cat.startsWith('lm/rezepte') && !it.catSet ? rezeptCat(it.title, it.subs) : it.cat) : guessCat(it.title, it.subs && it.subs.length, it.subs);
+const knownCat = k => (k.cat && CAT_BY_ID[k.cat]) ? (k.cat.startsWith('lm/rezepte') && !k.catSet ? rezeptCat(k.title, k.subs) : k.cat) : guessCat(k.title, k.subs && k.subs.length, k.subs);
 
 /* ---------- Daten ---------- */
 let state = load();
@@ -512,8 +593,8 @@ function catPicker(it, known) {
     sh.querySelectorAll('[data-setcat]').forEach(b => b.onclick = () => {
       snapshot();
       const cat = b.dataset.setcat;
-      if (it) it.cat = cat;
-      const k = known || state.known[norm(title)]; if (k) k.cat = cat; // gilt auch beim nächsten Eintragen
+      if (it) { it.cat = cat; it.catSet = true; }
+      const k = known || state.known[norm(title)]; if (k) { k.cat = cat; k.catSet = true; } // gilt auch beim nächsten Eintragen; von Hand gewählt bleibt auch bei neuer Kochbuch-Struktur
       save(); closeSheet(); render();
       toast(`„${title}“ → ${catName(cat)}`);
     });
@@ -761,7 +842,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '29';
+const APP_VERSION = '30';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>

@@ -147,6 +147,10 @@ mark{background:#fff1a8;color:inherit;border-radius:2px}
 .grp.lvl3{margin-left:14px}
 .grp.lvl3 .grp-head{background:var(--grp3);font-size:14px;min-height:40px}
 .grp.lvl1>.grp-body>.item,.grp.lvl2>.grp-body>.item,.grp.lvl3>.grp-body>.item{margin-left:14px}
+/* tiefere Ebenen (Rezept-Kapitel mit Gruppen): schmaler einrücken, damit es auf dem Handy passt */
+.grp.lvl4,.grp.lvl5,.grp.lvl6{margin-left:8px}
+.grp.lvl4 .grp-head,.grp.lvl5 .grp-head,.grp.lvl6 .grp-head{background:var(--grp3);font-size:13.5px;min-height:38px}
+.grp.lvl4>.grp-body>.item,.grp.lvl5>.grp-body>.item,.grp.lvl6>.grp-body>.item{margin-left:8px}
 #sheet .cat-opt.sel{background:var(--accent-soft);font-weight:600}
 
 /* Katalog bekannter Punkte im Erledigt-Bereich, Filter */
