@@ -212,8 +212,9 @@ const CAT_WORDS = {
 const REZ_RULES = [
   ['drinks/alkoholfrei/smoothies-und-shakes', /smoothie|shake/], ['drinks/alkoholfrei/limonaden', /limonade/],
   ['drinks/alkoholhaltig/bowlen', /bowle/], ['drinks/alkoholhaltig/likoere', /likör/], ['drinks/alkoholhaltig/punsch-und-gluehwein', /punsch|glühwein/],
-  ['drinks/alkoholfrei/eistee', /eistee/], ['drinks/alkoholfrei', /alkoholfrei|virgin/],
-  ['drinks/alkoholhaltig/cocktails-und-longdrinks', /cocktail|longdrink|mojito|colada|caipirinha|margarita|daiquiri|spritz|gin tonic|sour\b/],
+  ['drinks/alkoholfrei/eistee', /eistee/],
+  ['drinks/alkoholfrei', /alkoholfrei|virgin|\bsafer\b|driver|sex on the road|sonnenaufgang|mosquito|ipanema|ginger beer|ohne alkohol/],
+  ['drinks/alkoholhaltig/cocktails-und-longdrinks', /^(?!.*(sauce|soße|sosse|kuchen|torte|marinade|glasur|braten|steak|rippchen|ribs|creme|dessert|tiramisu|pralin|pizza|flammkuchen|salat|suppe|auflauf|nudel|pasta|eis\b)).*(cocktail|longdrink|highball|shooter|mojito|colada|caipirinha|margarita|daiquiri|spritz|sour\b|mai tai|sunrise|cuba libre|iced? tea|sex on the beach|bloody mary|dark and stormy|moscow mule|negroni|paloma|batanga|breeze|larceny|bastard|pimm|fizz|\bgin\b|wodka|vodka|whiske?y|bourbon|tequila|\brum\b)/],
   ['gewuerze/gewuerzmischungen', /gewürz|würzmischung/],
   ['grundlagen', /fond\b|grundrezept|brühe selbst/],
   ['pizza/flammkuchen', /flammkuchen/], ['pizza/pizzabroetchen', /pizzabrötchen/], ['pizza/teige', /pizzateig/], ['pizza/pizza-und-calzone', /pizza|calzone/],
@@ -860,7 +861,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '32';
+const APP_VERSION = '33';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
