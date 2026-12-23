@@ -68,6 +68,12 @@ input{font:inherit;color:inherit}
 .subitem .check i{width:22px;height:22px;font-size:13px}
 .subitem .st{flex:1;padding:6px 4px;cursor:pointer;word-break:break-word}
 .subitem .del{width:36px;height:36px;color:var(--muted);font-size:18px}
+/* Rezepte: Portionen und Mengenknöpfe je Zutat (wie in der Kochbuch-App; Zutatenknöpfe deutlich kleiner) */
+.subs .portionen{display:flex;align-items:center;gap:8px;padding:8px 6px 8px 12px;border-bottom:1px solid var(--line)}
+.subs .portionen span{flex:1}
+.subs .pbtn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card,transparent);color:inherit;font-size:22px;line-height:1}
+.subitem .zk{display:flex;gap:4px;margin-left:4px}
+.subitem .zkb{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:15px;line-height:1;padding:0}
 .sub-add{display:flex;align-items:center;gap:6px;padding:4px 0 4px 10px}
 .sub-add span{color:var(--link);font-size:20px;width:22px;text-align:center}
 .sub-add input{flex:1;border:0;padding:10px 4px;background:transparent;outline:none}

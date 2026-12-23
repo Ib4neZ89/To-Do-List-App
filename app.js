@@ -516,14 +516,16 @@ function rememberSubs(item) {
 }
 
 /* ---------- Aktionen ---------- */
-function addItem(title, subTitles) {
+function addItem(title, subTitles, portionen, portEinheit) {
   title = title.trim();
   if (!title || !ui.list) return;
   snapshot();
   const subs = (subTitles || []).map(t => ({ id: uid(), title: t, done: false }));
   const it = { id: uid(), listId: ui.list, title, done: false, star: false, created: Date.now(), subs, cat: guessCat(title, subs.length, subs) };
+  if (portionen > 0) { it.portionen = portionen; if (portEinheit && portEinheit !== 'Portionen') it.portEinheit = portEinheit; }
   state.items.push(it);
   remember(title, subTitles);
+  if (portionen > 0) { const kk = state.known[norm(title)]; kk.portionen = portionen; if (it.portEinheit) kk.portEinheit = it.portEinheit; else delete kk.portEinheit; }
   state.known[norm(title)].cat = it.cat;
   noteList(title, ui.list);
   save(); renderList();
@@ -660,14 +662,72 @@ function renderNav() {
   $('#home-stats').innerHTML = `<span><b>${tot.open}</b>offen</span><span><b>${tot.done}</b>erledigt</span><span><b>${L}</b>${L === 1 ? 'Liste' : 'Listen'}</span>`;
 }
 
+/* ---------- Mengen bei Rezepten (wie in der Kochbuch-App, Anweisung Benutzer 23.12.2026) ----------
+   Unterpunkte behalten den Text des Rezepts; angezeigt wird die Menge × Faktor (it.fak).
+   it.portionen = Portionen des Rezepts (aus Kochbuch-Katalog oder Einkaufsauftrag), Anzeige Portionen = portionen × fak. */
+const Z_UNITS = ['kg', 'g', 'mg', 'Liter', 'l', 'ml', 'cl', 'dl', 'EL', 'TL', 'Prise', 'Prisen', 'Msp.', 'Msp', 'Stk', 'Stk.', 'Stück', 'Zehe', 'Zehen', 'Dose', 'Dosen', 'Glas', 'Bund', 'Pck.', 'Pkt.', 'Päckchen', 'Scheibe', 'Scheiben', 'Becher', 'Blatt', 'Zweig', 'Zweige', 'Stange', 'Stangen', 'Körner', 'Kopf', 'Knolle', 'Kugel', 'Würfel', 'Tasse', 'Tassen', 'Schälchen', 'Beutel', 'Paket', 'Rolle', 'Handvoll', 'Stiel', 'Stängel', 'Flasche', 'Flaschen', 'Spritzer', 'Schuss', 'Paar', 'Tropfen'];
+const Z_RE = new RegExp('^(\\d+\\s*/\\s*\\d+|\\d+(?:[.,]\\d+)?|[½¼¾])\\s*(?:x\\s+)?(?:(' + Z_UNITS.map(u => u.replace('.', '\\.')).join('|') + ')(?=\\s|$))?\\s*(.*)$');
+function parseZutat(t) {
+  const m = String(t).trim().match(Z_RE); if (!m) return null;
+  let n = m[1];
+  n = n === '½' ? 0.5 : n === '¼' ? 0.25 : n === '¾' ? 0.75 : n.includes('/') ? (([x, y]) => x / y)(n.split('/').map(Number)) : parseFloat(n.replace(',', '.'));
+  if (!(n > 0) || /^\s*[-–]\s*\d/.test(m[3])) return null; // „1-2 EL“: keine feste Menge
+  return { menge: n, einheit: m[2] || '', zutat: m[3] };
+}
+function zSchritt(i) {
+  const e = i.einheit, b = i.menge, wein = /wein/i.test(i.zutat) && !/essig/i.test(i.zutat);
+  if (e === 'kg') return b >= 0.5 ? 0.2 : 0.1;
+  if (e === 'g') return b >= 1000 ? 100 : b >= 250 ? 50 : b >= 50 ? 10 : 5;
+  if (e === 'Liter' || e === 'l') return wein ? 0.1 : b >= 0.75 ? 0.2 : 0.1;
+  if (e === 'ml') return wein ? 100 : b >= 750 ? 200 : b >= 300 ? 100 : b >= 100 ? 50 : 10;
+  if (e === 'cl') return wein ? 10 : 1;
+  if (e === 'EL' || e === 'TL') return 0.5;
+  if (e === '' || e === 'Stück' || e === 'Stk' || e === 'Stk.') return 1;
+  return Number.isInteger(b) ? 1 : 0.5;
+}
+function zMenge(m, e) {
+  const r = ['g', 'ml'].includes(e) ? Math.round(m) : m < 1 ? Math.round(m * 100) / 100 : Math.round(m * 10) / 10;
+  return String(r || (m > 0 ? (['g', 'ml'].includes(e) ? 1 : 0.01) : 0)).replace('.', ',');
+}
+const portText = p => String(Math.round(p * 10) / 10).replace('.', ',');
+const isRecipe = it => it.subs.length > 0 && itemCat(it).startsWith('lm/rezepte');
+const fakOf = it => it.fak > 0 ? it.fak : 1;
+/* angezeigter Text eines Unterpunkts: bei Faktor 1 unverändert, sonst mit umgerechneter Menge */
+function subText(it, s) {
+  const f = fakOf(it); if (Math.abs(f - 1) < 1e-9 || !isRecipe(it)) return s.title;
+  const z = parseZutat(s.title); if (!z) return s.title;
+  return [zMenge(z.menge * f, z.einheit), z.einheit, z.zutat].filter(Boolean).join(' ');
+}
+function setFak(it, f) { snapshot(); it.fak = Math.round(f * 10000) / 10000; if (Math.abs(it.fak - 1) < 1e-9) delete it.fak; save(); renderList(); }
+/* Portionsknöpfe springen auf die nächste ganze Portion (ohne bekannte Portionen: ganze Vielfache) */
+function stepPortions(id, d) {
+  const it = itemById(id); if (!it) return;
+  const P = it.portionen > 0 ? it.portionen : 1, port = P * fakOf(it);
+  const n = d > 0 ? Math.floor(port + 1e-6) + 1 : Math.ceil(port - 1e-6) - 1;
+  if (n >= 1) setFak(it, n / P);
+}
+/* Mengenknöpfe je Zutat: neue Menge aufs Raster der Schrittweite, alles andere zieht mit */
+function stepZutat(id, sid, d) {
+  const it = itemById(id); if (!it) return;
+  const s = it.subs.find(x => x.id === sid), z = s && parseZutat(s.title); if (!z) return;
+  const st = zSchritt(z), jetzt = z.menge * fakOf(it);
+  const neu = Math.round((d > 0 ? Math.floor(jetzt / st + 1e-6) + 1 : Math.ceil(jetzt / st - 1e-6) - 1) * st * 1000) / 1000;
+  if (neu < st - 1e-9) return;
+  setFak(it, neu / z.menge);
+}
+
 function itemHtml(it) {
   const n = it.subs.length, d = it.subs.filter(s => s.done).length;
   const open = ui.expanded.has(it.id);
   const part = !it.done && d > 0;
-  const subsHtml = open ? `<ul class="subs">
+  const rez = open && isRecipe(it) && it.subs.some(s => parseZutat(s.title));
+  const portRow = rez ? `<li class="portionen">${it.portionen > 0 ? `<span>Für <b>${portText(it.portionen * fakOf(it))}</b> ${esc(it.portEinheit || 'Portionen')}</span>` : `<span>Menge <b>×${portText(fakOf(it))}</b></span>`}
+      <button class="pbtn" data-act="pminus" aria-label="weniger Portionen">−</button><button class="pbtn" data-act="pplus" aria-label="mehr Portionen">+</button></li>` : '';
+  const zk = s => rez && parseZutat(s.title) ? `<span class="zk"><button class="zkb" data-act="zminus" data-sub="${s.id}" aria-label="weniger ${esc(s.title)}">−</button><button class="zkb" data-act="zplus" data-sub="${s.id}" aria-label="mehr ${esc(s.title)}">+</button></span>` : '';
+  const subsHtml = open ? `<ul class="subs">${portRow}
       ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
-        ${iconHtml(s.title, undefined, it.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
+        ${iconHtml(s.title, undefined, it.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(rez ? subText(it, s) : s.title)}</span>${zk(s)}
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
       <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
       ${n ? `<li class="sub-collapse"><button data-act="expand">▴ Einklappen</button></li>` : ''}
@@ -818,7 +878,7 @@ function adoptKnown(key) {
   const open = same.find(i => !i.done);
   if (open) { scrollToItem(open.id); toast(`„${k.title}“ steht schon offen in der Liste`); return; }
   if (same.length) return reopenItem(same[0]);
-  addItem(k.title, k.subs && k.subs.length ? k.subs : null);
+  addItem(k.title, k.subs && k.subs.length ? k.subs : null, k.portionen, k.portEinheit);
   toast(`„${k.title}“ in die Liste übernommen`, true);
 }
 function knownMenu(key) {
@@ -1054,7 +1114,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '39';
+const APP_VERSION = '40';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
@@ -1154,6 +1214,10 @@ function onItemsClick(e) {
     case 'star': { const it = itemById(id); snapshot(); it.star = !it.star; save(); renderList(); break; }
     case 'menu': itemMenu(id); break;
     case 'sub': toggleSub(id, btn.dataset.sub); break;
+    case 'pminus': stepPortions(id, -1); break;
+    case 'pplus': stepPortions(id, 1); break;
+    case 'zminus': stepZutat(id, btn.dataset.sub, -1); break;
+    case 'zplus': stepZutat(id, btn.dataset.sub, 1); break;
     case 'delsub': deleteSub(id, btn.dataset.sub); break;
   }
 }
@@ -1472,13 +1536,13 @@ function handleOrder() {
   if (!state.lists.length) state.lists.push({ id: uid(), name: 'Einkaufen', emoji: '🛒', created: Date.now() });
   const def = (state.lists.find(l => /einkauf/i.test(l.name)) || listById(ui.list) || state.lists[0]).id;
   openSheet(`<h3>🛒 Einkaufsauftrag</h3>
-    <p class="hint"><b>${esc(title)}</b>${o.portionen ? ` · ${esc(o.portionen)} Portionen` : ''} · ${subs.length} Zutaten</p>
+    <p class="hint"><b>${esc(title)}</b>${o.portionen ? ` · ${esc(portText(Number(o.portionen) || 0))} Portionen` : ''} · ${subs.length} Zutaten</p>
     ${subs.length ? `<p class="hint">${subs.map(esc).join(', ')}</p>` : ''}
     <div class="field"><select id="ord-list" aria-label="Liste">${state.lists.map(l => `<option value="${l.id}" ${l.id === def ? 'selected' : ''}>${esc((l.emoji ? l.emoji + ' ' : '') + l.name)}</option>`).join('')}</select></div>
     <div class="actions"><button data-close>Abbrechen</button><button class="primary" id="ord-ok">Übernehmen</button></div>`, sh => {
     sh.querySelector('#ord-ok').onclick = () => {
       const lid = sh.querySelector('#ord-list').value;
-      closeSheet(); openList(lid); addItem(title, subs);
+      closeSheet(); openList(lid); addItem(title, subs, Number(o.portionen) || 0);
       toast(`„${title}“ mit ${subs.length} Zutaten übernommen`, true);
     };
   });
