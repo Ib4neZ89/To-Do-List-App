@@ -796,7 +796,8 @@ function renderList() {
 
 /* Rezepte (Punkte mit Zutaten in einer Rezept-Rubrik) zeigen das gezeichnete Bild ihrer Rubrik statt eines Produkt-Icons
    (sonst erschien z. B. „Kartoffelsuppe“ als Konservendose) */
-const dishIcon = (title, cat, subs) => (subs && subs.length && cat && cat.startsWith('lm/rezepte') && CAT_PNG.has(cat))
+const dishIcon = (title, cat, subs) => REZ_ICON[norm(title)]
+  ? `<span class="ico png"><img src="icons/${REZ_ICON[norm(title)]}.webp" alt="" loading="lazy" decoding="async"></span>` : (subs && subs.length && cat && cat.startsWith('lm/rezepte') && CAT_PNG.has(cat))
   ? `<span class="ico png"><img src="icons/cat-${cat.replace(/\//g, '-')}.webp" alt="" loading="lazy" decoding="async"></span>` : iconHtml(title, cat);
 /* Katalog („Menü“): alle bekannten Punkte (ohne Zutaten) in allen Rubriken.
    Filter nach Liste: nur Punkte, die in dieser Liste schon vorkamen oder gerade stehen (offen oder erledigt). */
@@ -1144,7 +1145,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '42';
+const APP_VERSION = '43';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
