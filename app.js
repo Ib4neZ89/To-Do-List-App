@@ -721,9 +721,15 @@ function itemHtml(it) {
   const open = ui.expanded.has(it.id);
   const part = !it.done && d > 0;
   const rez = open && isRecipe(it) && it.subs.some(s => parseZutat(s.title));
-  const portRow = rez ? `<li class="portionen">${it.portionen > 0 ? `<span>Für <b>${portText(it.portionen * fakOf(it))}</b> ${esc(it.portEinheit || 'Portionen')}</span>` : `<span>Menge <b>×${portText(fakOf(it))}</b></span>`}
-      <button class="pbtn" data-act="pminus" aria-label="weniger Portionen">−</button><button class="pbtn" data-act="pplus" aria-label="mehr Portionen">+</button></li>` : '';
-  const zk = s => rez && parseZutat(s.title) ? `<span class="zk"><button class="zkb" data-act="zminus" data-sub="${s.id}" aria-label="weniger ${esc(s.title)}">−</button><button class="zkb" data-act="zplus" data-sub="${s.id}" aria-label="mehr ${esc(s.title)}">+</button></span>` : '';
+  const PM = d => `<svg class="pm" viewBox="0 0 16 16" aria-hidden="true"><path d="${d > 0 ? 'M3 8h10M8 3v10' : 'M3 8h10'}"/></svg>`;
+  const fk = fakOf(it), P = it.portionen > 0 ? it.portionen : 1, pe = it.portEinheit || 'Portionen';
+  const changed = Math.abs(fk - 1) > 1e-6;
+  /* „Mengen zurücksetzen“ wie in der Kochbuch-App: Kopfzeile rechts neben „Zutaten“, immer sichtbar, ohne Abweichung ausgegraut */
+  const portRow = rez ? `<li class="zkopf"><b>Zutaten</b><button class="zurueckknopf" data-act="preset"${changed ? ` title="auf ${esc(it.portionen > 0 ? portText(it.portionen) + ' ' + pe : 'die Menge')} laut Rezept"` : ' disabled title="Mengen entsprechen dem Rezept"'}><span class="ic" aria-hidden="true">↺</span>Mengen zurücksetzen</button></li>
+    <li class="portionen">${it.portionen > 0 ? `<span>Für <b>${portText(it.portionen * fk)}</b> ${esc(pe)}</span>` : `<span>Menge <b>×${portText(fk)}</b></span>`}
+      <button class="pbtn" data-act="pminus" aria-label="weniger Portionen"${Math.ceil(P * fk - 1e-3) - 1 < 1 ? ' disabled' : ''}>${PM(-1)}</button><button class="pbtn" data-act="pplus" aria-label="mehr Portionen">${PM(1)}</button></li>` : '';
+  const zMin = z => { const st = zSchritt(z), jetzt = z.menge * fk; return (Math.ceil(jetzt / st - 1e-6) - 1) * st < st - 1e-9; };
+  const zk = s => { const z = rez && parseZutat(s.title); return z ? `<span class="zk"><button class="zkb" data-act="zminus" data-sub="${s.id}" aria-label="weniger ${esc(s.title)}"${zMin(z) ? ' disabled' : ''}>${PM(-1)}</button><button class="zkb" data-act="zplus" data-sub="${s.id}" aria-label="mehr ${esc(s.title)}">${PM(1)}</button></span>` : ''; };
   const subsHtml = open ? `<ul class="subs">${portRow}
       ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
@@ -1114,7 +1120,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '40';
+const APP_VERSION = '41';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
@@ -1214,6 +1220,7 @@ function onItemsClick(e) {
     case 'star': { const it = itemById(id); snapshot(); it.star = !it.star; save(); renderList(); break; }
     case 'menu': itemMenu(id); break;
     case 'sub': toggleSub(id, btn.dataset.sub); break;
+    case 'preset': { const it = itemById(id); if (it && it.fak) setFak(it, 1); break; }
     case 'pminus': stepPortions(id, -1); break;
     case 'pplus': stepPortions(id, 1); break;
     case 'zminus': stepZutat(id, btn.dataset.sub, -1); break;
