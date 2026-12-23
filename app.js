@@ -675,7 +675,7 @@ function itemHtml(it) {
   return `<li class="item ${open ? 'open' : ''}" data-id="${it.id}">
     <div class="row">
       <button class="check ${it.done ? 'on' : ''} ${part ? 'part' : ''}" style="${part ? `--p:${Math.round(d / n * 100)}%` : ''}" data-act="toggle" aria-label="${it.done ? 'Als offen markieren' : 'Abhaken'}"><i></i></button>
-      ${iconHtml(it.title, itemCat(it))}<div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<button class="subs-toggle" data-act="expand" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span> ${it.done ? `${n} Unterpunkte` : `${d} von ${n} erledigt`}${open ? '' : ' · ausklappen'}</button>` : ''}</div>
+      ${dishIcon(it.title, itemCat(it), it.subs)}<div class="label" data-act="expand"><div class="t">${esc(it.title)}</div>${n ? `<button class="subs-toggle" data-act="expand" aria-expanded="${open}"><span class="chev">${open ? '▾' : '▸'}</span> ${it.done ? `${n} Unterpunkte` : `${d} von ${n} erledigt`}${open ? '' : ' · ausklappen'}</button>` : ''}</div>
       <button class="star ${it.star ? 'on' : ''}" data-act="star" aria-label="Wichtig">${it.star ? '★' : '☆'}</button>
       <button class="more" data-act="menu" aria-label="Mehr">⋮</button>
     </div>${subsHtml}</li>`;
@@ -704,6 +704,10 @@ function renderList() {
 }
 
 
+/* Rezepte (Punkte mit Zutaten in einer Rezept-Rubrik) zeigen das gezeichnete Bild ihrer Rubrik statt eines Produkt-Icons
+   (sonst erschien z. B. „Kartoffelsuppe“ als Konservendose) */
+const dishIcon = (title, cat, subs) => (subs && subs.length && cat && cat.startsWith('lm/rezepte') && CAT_PNG.has(cat))
+  ? `<span class="ico png"><img src="icons/cat-${cat.replace(/\//g, '-')}.webp" alt="" loading="lazy" decoding="async"></span>` : iconHtml(title, cat);
 /* Katalog („Menü“): alle bekannten Punkte (ohne Zutaten) in allen Rubriken.
    Filter nach Liste: nur Punkte, die in dieser Liste schon vorkamen oder gerade stehen (offen oder erledigt). */
 function listsOfKey() {
@@ -723,12 +727,12 @@ function knownHtml(e, here) {
   const n = (e.k.subs || []).length;
   if (ui.favEdit) return `<li class="item known pick ${e.k.fav ? 'fav' : ''}" data-k="${esc(e.key)}"><div class="row">
     <button class="favbtn" data-act="fav" aria-pressed="${!!e.k.fav}" aria-label="Favorit">${e.k.fav ? '♥' : '♡'}</button>
-    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="fav"><div class="t">${esc(e.k.title)}</div></div></div></li>`;
+    ${dishIcon(e.k.title, knownCat(e.k), e.k.subs)}<div class="label" data-act="fav"><div class="t">${esc(e.k.title)}</div></div></div></li>`;
   const st = here ? (here.done ? 'erledigt in dieser Liste' : 'steht offen in dieser Liste') : '';
   const meta = [n ? `${n} Unterpunkte` : '', st].filter(Boolean).join(' · ');
   return `<li class="item known ${here && !here.done ? 'here' : ''}" data-k="${esc(e.key)}"><div class="row">
     <button class="check add ${here && !here.done ? 'on' : ''}" data-act="adopt" aria-label="In diese Liste übernehmen" title="In diese Liste übernehmen"><i></i></button>
-    ${iconHtml(e.k.title, knownCat(e.k))}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}${e.k.fav && !ui.menuFav ? ' <span class="favmark" title="Favorit">♥</span>' : ''}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
+    ${dishIcon(e.k.title, knownCat(e.k), e.k.subs)}<div class="label" data-act="adopt"><div class="t">${esc(e.k.title)}${e.k.fav && !ui.menuFav ? ' <span class="favmark" title="Favorit">♥</span>' : ''}</div>${meta ? `<div class="meta">${meta}</div>` : ''}</div>
     <button class="more" data-act="kmenu" aria-label="Mehr">⋮</button></div></li>`;
 }
 /* Kachel: großes Icon, darunter die Bezeichnung; Antippen übernimmt, ⋮ öffnet das Menü */
@@ -738,10 +742,10 @@ function knownTile(e, here) {
   const tip = [e.k.title, n ? `${n} Unterpunkte` : '', here ? (here.done ? 'in dieser Liste erledigt' : 'steht offen in dieser Liste') : ''].filter(Boolean).join(' · ');
   if (ui.favEdit) return `<li class="tile known pick ${e.k.fav ? 'fav' : ''}" data-k="${esc(e.key)}">
     <button class="tile-main" data-act="fav" aria-pressed="${!!e.k.fav}" aria-label="${esc(e.k.title)} – Favorit ${e.k.fav ? 'entfernen' : 'setzen'}">
-      ${iconHtml(e.k.title, knownCat(e.k))}<span class="tl">${esc(e.k.title)}</span><span class="favbadge" aria-hidden="true">${e.k.fav ? '♥' : '♡'}</span></button></li>`;
+      ${dishIcon(e.k.title, knownCat(e.k), e.k.subs)}<span class="tl">${esc(e.k.title)}</span><span class="favbadge" aria-hidden="true">${e.k.fav ? '♥' : '♡'}</span></button></li>`;
   return `<li class="tile known ${st ? 'st-' + st : ''}" data-k="${esc(e.key)}">
     <button class="tile-main" data-act="adopt" title="${esc(tip)}" aria-label="${esc(tip)} – in diese Liste übernehmen">
-      ${iconHtml(e.k.title, knownCat(e.k))}<span class="tl">${esc(e.k.title)}</span>
+      ${dishIcon(e.k.title, knownCat(e.k), e.k.subs)}<span class="tl">${esc(e.k.title)}</span>
       ${st === 'offen' ? '<span class="badge on" aria-hidden="true">✓</span>' : st === 'erledigt' ? '<span class="badge" aria-hidden="true">↺</span>' : ''}${n ? `<span class="nsub">${n}</span>` : ''}${e.k.fav && !ui.menuFav ? '<span class="favmark" aria-hidden="true">♥</span>' : ''}
     </button>
     <button class="tile-more" data-act="kmenu" aria-label="Mehr zu ${esc(e.k.title)}">⋮</button></li>`;
@@ -1050,7 +1054,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '38';
+const APP_VERSION = '39';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
