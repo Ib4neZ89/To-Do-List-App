@@ -296,7 +296,7 @@ const CAT_WORDS = {
   'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'alpro'],
   'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse', 'fleischsalat', 'eiersalat', 'kartoffelsalat', 'krautsalat', 'feinkost'],
   'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'garnele', 'bratwurst', 'geschnetzeltes', 'sucuk', 'kotelett', 'filet'],
-  'lm/streich': ['butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'leberwurst', 'pflaumenmus', 'sirup'],
+  'lm/streich': ['butterschmalz', 'butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'leberwurst', 'pflaumenmus', 'sirup'],
   'lm/fruehstueck': ['müsli', 'cornflakes', 'haferflocken', 'granola', 'cerealien', 'flakes', 'porridge', 'knuspermüsli', 'schokomüsli'],
   'lm/brot': ['brot', 'brötchen', 'toast', 'baguette', 'croissant', 'kuchen', 'brezel', 'wraps', 'tortilla', 'zwieback'],
   'lm/vorrat': ['nudel', 'spaghetti', 'penne', 'fusilli', 'tagliatelle', 'lasagne', 'reis', 'gnocchi', 'klöße', 'linsen', 'couscous', 'bulgur', 'quinoa', 'kartoffelpüree', 'semmelbrösel', 'paniermehl', 'speisen', 'proviant'],
@@ -317,14 +317,14 @@ const CAT_WORDS = {
   'getraenke/bier': ['bier', 'radler', 'pils', 'weizen', 'alster'],
   'getraenke/wein': ['wein', 'sekt', 'prosecco', 'champagner', 'secco', 'rosé'],
   'getraenke/spirit': ['gin tonic', 'gin', 'whisky', 'whiskey', 'vodka', 'wodka', 'rum', 'likör', 'schnaps', 'korn', 'jägermeister', 'aperol', 'tequila', 'ouzo'],
-  'getraenke/heiss': ['tee', 'kaffee', 'espresso', 'kakao', 'kaffeepads', 'kapseln', 'cappuccino', 'kaffeesahne', 'kaffeeweißer'],
-  'drogerie/pflege': ['deo', 'dusch', 'shampoo', 'spülung', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'wattestäbchen', 'tampon', 'binden', 'sonnencreme', 'lotion', 'haarspray', 'haargel', 'aftershave', 'bodylotion', 'lippenpflege', 'mundspülung', 'parfum', 'nagelschere', 'bart'],
+  'getraenke/heiss': ['kamillentee', 'pfefferminztee', 'halswohltee', 'früchtetee', 'kräutertee', 'tee', 'kaffee', 'espresso', 'kakao', 'kaffeepads', 'kapseln', 'cappuccino', 'kaffeesahne', 'kaffeeweißer'],
+  'drogerie/pflege': ['kamm', 'haarbürste', 'deo', 'dusch', 'shampoo', 'spülung', 'zahn', 'rasier', 'seife', 'creme ', 'feuchtie', 'feuchte tücher', 'taschentücher', 'wattepads', 'wattestäbchen', 'tampon', 'binden', 'sonnencreme', 'lotion', 'haarspray', 'haargel', 'aftershave', 'bodylotion', 'lippenpflege', 'mundspülung', 'parfum', 'nagelschere', 'bart'],
   'drogerie/gesundheit': ['medizin', 'medikament', 'tabletten', 'pflaster', 'ibuprofen', 'paracetamol', 'aspirin', 'nasenspray', 'halsbonbon', 'vitamin', 'fieberthermometer', 'desinfektion', 'verband', 'schlafmaske', 'cpap', 'kondome'],
   'drogerie/haushalt': ['reiniger', 'spüli', 'spülmittel', 'tabs', 'wc', 'schwamm', 'lappen', 'reinigungstücher', 'entkalker', 'glasreiniger', 'scheuermilch', 'klarspüler', 'spülmaschinensalz', 'kerze', 'teelicht', 'feuerzeug'],
   'drogerie/waesche': ['waschmittel', 'weichspüler', 'fleckentferner', 'hygienespüler', 'wäsche', 'farbfangtücher'],
   'drogerie/papier': ['klopapier', 'toilettenpapier', 'küchenrolle', 'müllbeutel', 'müll', 'backpapier', 'alufolie', 'frischhalte', 'gefrierbeutel', 'servietten', 'zewa', 'butterbrotpapier'],
   'tabak': ['tabak', 'turnbox', 'kimme', 'blättchen', 'papers', 'filter', 'zigarette', 'stopfer', 'drehmaschine', 'tips'],
-  'kleidung/kleider': ['pullover', 't-shirt', 'shirt', 'socken', 'unterhose', 'unterwäsche', 'hose', 'jeans', 'jacke', 'schuhe', 'schlafanzug', 'pyjama', 'badehose', 'gürtel', 'hemd', 'kleidung'],
+  'kleidung/kleider': ['bademantel', 'boxershort', ' schal ', 'wollschal', 'schaal', 'crocs', 'sneaker', 'capy', 'cappy', 'schuhe', 'kleidung', 'strickjacke', 'pullover', 't-shirt', 'shirt', 'socken', 'unterhose', 'unterwäsche', 'hose', 'jeans', 'jacke', 'schuhe', 'schlafanzug', 'pyjama', 'badehose', 'gürtel', 'hemd', 'kleidung'],
   'kleidung/reise': ['kulturbeutel', 'koffer', 'rucksack', 'reisepass', 'ausweis', 'reiseadapter', 'nackenkissen', 'sonnenbrille', 'handtuch', 'reisetasche'],
   'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack', 'schraubendreher', 'akkuschrauber'],
   'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'headset', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank', 'trimmer', 'smartwatch'],
@@ -667,7 +667,7 @@ function itemHtml(it) {
   const subsHtml = open ? `<ul class="subs">
       ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
-        ${iconHtml(s.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
+        ${iconHtml(s.title, undefined, it.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(s.title)}</span>
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
       <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
       ${n ? `<li class="sub-collapse"><button data-act="expand">▴ Einklappen</button></li>` : ''}
@@ -1050,7 +1050,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '37';
+const APP_VERSION = '38';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>

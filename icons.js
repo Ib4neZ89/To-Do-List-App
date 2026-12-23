@@ -93,6 +93,26 @@ const ICON_WORDS = {
 };
 /* Gezeichnete Icons (icons/<schlüssel>.webp): Stichwörter wie bei ICON_WORDS; bei gleich langem Treffer gewinnt das Bild */
 const ICON_PNG = {
+  'elektrorasierer': ["elektrorasierer", "rasierapparat"],
+  'kamm': ["kamm"],
+  'bademantel': ["bademantel"],
+  'boxershorts': ["boxershort"],
+  'strickjacke': ["strickjacke"],
+  'poloshirt': ["polo shirt", "poloshirt", "polo-shirt"],
+  'kurze-hose': ["kurze hose", "shorts", "bermuda"],
+  'outdoorkleidung': ["outdoorkleidung", "funktionskleidung", "funktionsjacke"],
+  'schal': [" schal ", "schaal", "wollschal"],
+  'winterschuhe': ["winterschuh", "winterstiefel"],
+  'outdoorschuhe': ["outdoorschuh", "wanderschuh"],
+  'sicherheitsschuhe': ["sicherheitsschuh", "arbeitsschuh"],
+  'schicke-schuhe': ["schicke schuhe", "anzugschuh", "lederschuh"],
+  'crocs': ["crocs", "clogs"],
+  'lange-unterhose': ["lange unterhose"],
+  'arbeitskleidung': ["arbeitskleidung", "arbeitshose", "warnweste"],
+  'butterschmalz': ["butterschmalz"],
+  'kamillentee': ["kamillentee"],
+  'pfefferminztee': ["pfefferminztee", "minztee"],
+  'halswohltee': ["halswohltee", "halstee"],
   // Bögen 43/44 (ChatGPT, Auftrag über Session ChatGPT Prompt Expert)
   'gyros': ["gyros selber machen", "gyros"],
   'pfannengyros': ["pfannengyros"],
@@ -220,7 +240,7 @@ const ICON_PNG = {
   'champignons': ["champignon", "pilze"],
   'passierte-tomaten': ["passierte tomaten", "tomaten passiert"],
   'taschenwaermer': ["taschenwärmer", "handwärmer"],
-  'cappy': ["cappy", "kappe", "basecap"],
+  'cappy': ["cappy", "capy", "kappe", "basecap"],
   'gummistiefel': ["gummistiefel"],
   'polbrille': ["polbrille", "sonnenbrille"],
   'regenjacke': ["regenjacke"],
@@ -605,7 +625,7 @@ const ICON_PNG = {
   'fusscreme': ["fußcreme"],
   'gesichtscreme': ["gesichtscreme"],
   'handcreme': ["handcreme"],
-  'haarbuerste': ["haarbürste", "kamm"],
+  'haarbuerste': ["haarbürste"],
   'haargel': ["haargel"],
   'haargummis': ["haargummi"],
   'interdental': ["interdentalbürste", "zahnseide"],
@@ -754,8 +774,16 @@ function catIcon(c, cls = 'gi') {
   if (CAT_PNG.has(c.id)) return `<span class="${cls} img"><img src="icons/cat-${c.id.replace(/\//g, '-')}.webp" alt="" loading="lazy" decoding="async"></span>`;
   return c.icon ? `<span class="${cls}">${c.icon}</span>` : '';
 }
+/* Icons für Unterpunkte, die nur im Zusammenhang mit dem Oberpunkt eindeutig sind (Teesorten unter „Tee“) */
+const ICON_SUB = {
+  'tee': { 'spanische orange': 'tee-spanische-orange', 'pfirsich': 'tee-pfirsich', 'apfel': 'tee-apfel', 'türkischer apfel': 'tee-tuerkischer-apfel',
+           'fenchel-kümmel-anis': 'tee-fenchel-kuemmel-anis', 'ingwer zitrone': 'tee-ingwer-zitrone', 'ingwer orange': 'tee-ingwer-orange' },
+};
 /* HTML für das Icon eines Titels; fallbackCat = Rubrik-id für das blasse Ersatzsymbol (nur Punkte) */
-function iconHtml(title, fallbackCat) {
+function iconHtml(title, fallbackCat, parent) {
+  const nt = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+  const sp = parent && ICON_SUB[nt(parent)] && ICON_SUB[nt(parent)][nt(title)];
+  if (sp) return `<span class="ico png"><img src="icons/${sp}.webp" alt="" loading="lazy" decoding="async"></span>`;
   const r = SVG_RULES.find(x => x.re.test(title));
   if (r) return `<span class="ico svg" title="${esc(r.name)}">${SVG_ICONS[r.icon](/autoschl|schlüssel/i.test(title))}</span>`;
   const e = emojiFor(title);
