@@ -716,6 +716,30 @@ function stepZutat(id, sid, d) {
   setFak(it, neu / z.menge);
 }
 
+/* Reihenfolge der Zutaten bei Rezepten (Anweisung Benutzer 23.12.2026): Fisch/Fleisch, Öl/Butter, Wein/Bier, Brühe,
+   Gemüse/Pilze/Nüsse, Soßen, Gewürze, Sonstiges; innerhalb der Gruppe bleibt die Rezeptreihenfolge. Nur Anzeige. */
+const Z_GRUPPEN = [
+  [5, /fleischtomate|essiggurke|gewürzgurke|walnüss|hülsenfrücht|zuckerschote|petersilienwurzel|pfefferschote|sauerkraut/],
+  [8, /lebkuchen|printen|spekulatius|mit kräutern|frischkäse|quark|schmelzkäse|kakaopulver|puddingpulver|backpulver|vanilleeis|sirup|zucker|(?<!zitronen|limetten|braten)saft|limonade|konfitüre|apfelkraut|kartoffelmehl|kartoffelstärke|kokosmilch|kaffee|mineralwasser|salatcreme|teig|salzwasser|maultasche/],
+  [1, /^fett\b/],
+  [2, /bourbon|madeira|marsala|noilly|\bsake\b|mirin|himbeergeist|weizenbier|cassis|angostura/],
+  [6, /balsamico|maggi|flüssigwürze|ajvar|ketjap/],
+  [7, /gewürz|senfkörner|beifuß|bouquet garni/],
+  [3, /brühe|bruehe|fond\b|bouillon|brühwürfel|suppenwürfel|bratensaft/],
+  [1, /butterschmalz|schmalz|margarine|ghee|kokosfett|bratfett|^butter|kräuterbutter|(?<!butter)butter(?!milch|keks)|öl$|oel$|^öl\b/],
+  [2, /(?<!essig|sch)wein(?!essig|stein|traube|blatt)|\bbier\b|weißbier|pils|rum\b|wodka|vodka|\bgin\b|cognac|brandy|likör|likoer|sekt|prosecco|sherry|portwein|cachaça|cachaca|whisk|tequila|campari|wermut|vermouth|martini|aperol|schnaps|amaretto|baileys|weinbrand|calvados|grappa|ouzo|limoncello|cointreau|triple sec|curaçao|curacao|pfirsichlikör|kirschwasser/],
+  [6, /sauce|soße|sosse|ketchup|(?<!hül)senf|mayo|essig|tomatenmark|pesto|tabasco|worcester|sambal|currypaste|sriracha|hoisin|teriyaki|dressing|barbecue|bbq/],
+  [0, /fleisch|hackfleisch|sojahack|^hack|(?<!parmesan)rind|schwein|kalb|lamm|hähnchen|haehnchen|huhn|hühner|pute|puten|\bente|gans|speck|schinken|wurst|würstchen|salami|chorizo|bacon|steak|schnitzel|roulade|keule|braten|filet|lachs|thunfisch|fisch|garnele|shrimp|krabbe|muschel|scampi|tintenfisch|kabeljau|forelle|hering|sardelle|reh|hirsch|wild|kassler|kasseler|leber|gyros|geschnetzelt|kotelett|nacken|bauchfleisch|brust|schenkel|flügel|ossobuco|sucuk|pancetta|lardo|\bmett|gänsebrust|gänsebrüste|guanciale|roastbeef|spanferkel|tafelspitz|tatar|würste|räucherbauch|knochen/],
+  [7, /salz|pfeffer(?!minz)|pulver|paprika edel|edelsüß|rosenscharf|curry|kreuzkümmel|kümmel|zimt|muskat|oregano|thymian|rosmarin|basilikum|petersilie|majoran|lorbeer|nelke|wacholder|chiliflocken|piment|anis|safran|kurkuma|kardamom|vanille|dill|schnittlauch|koriander|estragon|salbei|liebstöckel|bohnenkraut|kräuter|gewürz|fenchelsamen|senfkörner|minze/],
+  [5, /zwiebel|knoblauch|karotte|möhre|moehre|paprika|tomate|kartoffel|sellerie|lauch|porree|zucchini|aubergine|pilz|champignon|nuss|nüsse|mandel|erdnuss|cashew|pinienkern|pistazie|spinat|kohl|brokkoli|erbse|bohne|mais|gurke|salat|chili|ingwer|schalotte|kürbis|rote bete|pastinake|linse|kichererbse|rucola|fenchel|spargel|okra|avocado|oliven|kapern|apfel|äpfel|birne|zitrone|limette|orange|banane|beere|ananas|mango|pflaume|rosine|kirsche|traube|pfirsich|aprikose|kiwi|melone|maracuja|grapefruit|mangold|radieschen|rettich|kresse|sprossen|bambus|pak choi|zuckerschote|frühlingszwiebel|meerrettich|dattel|feige|kokos|gemüse|suppengrün|wurzelwerk|gelbrübe|wirsing|marone|peperon|früchte|obst|sultanine|sonnenblumenkerne|sesam|algen/],
+];
+function zGruppe(t) {
+  const z = parseZutat(t), n = ((z ? z.zutat : t) || '').toLowerCase().replace(/^\(|\)$/g, '').replace(/\s+\(.*$/, '').trim();
+  for (const [g, re] of Z_GRUPPEN) if (re.test(n)) return g;
+  return 8;
+}
+const sortZutaten = subs => subs.map((s, i) => [zGruppe(s.title), i, s]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]);
+
 function itemHtml(it) {
   const n = it.subs.length, d = it.subs.filter(s => s.done).length;
   const open = ui.expanded.has(it.id);
@@ -731,7 +755,7 @@ function itemHtml(it) {
   const zMin = z => { const st = zSchritt(z), jetzt = z.menge * fk; return (Math.ceil(jetzt / st - 1e-6) - 1) * st < st - 1e-9; };
   const zk = s => { const z = rez && parseZutat(s.title); return z ? `<span class="zk"><button class="zkb" data-act="zminus" data-sub="${s.id}" aria-label="weniger ${esc(s.title)}"${zMin(z) ? ' disabled' : ''}>${PM(-1)}</button><button class="zkb" data-act="zplus" data-sub="${s.id}" aria-label="mehr ${esc(s.title)}">${PM(1)}</button></span>` : ''; };
   const subsHtml = open ? `<ul class="subs">${portRow}
-      ${it.subs.map(s => `<li class="subitem ${s.done ? 'on' : ''}">
+      ${(rez ? sortZutaten(it.subs) : it.subs).map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
         ${iconHtml(s.title, undefined, it.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(rez ? subText(it, s) : s.title)}</span>${zk(s)}
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
@@ -1120,7 +1144,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '41';
+const APP_VERSION = '42';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
