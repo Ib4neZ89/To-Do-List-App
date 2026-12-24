@@ -1145,17 +1145,19 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '44';
+const APP_VERSION = '45';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
-    <button class="opt" data-a="gh">☁️ Speicher im GitHub-Repo${sync.cfg ? ' (verbunden)' : ''}</button>
+    <button class="opt" data-a="gh">☁️ Speicher im GitHub-Repo${sync.cfg ? ' (verbunden)' : ' (nicht verbunden)'}</button>
+    ${sync.cfg ? '<button class="opt" data-a="share">📱 Weiteres Gerät verbinden (QR-Code)</button>' : ''}
     <button class="opt" data-a="export">⬇️ Sicherung herunterladen</button>
     <button class="opt" data-a="import">⬆️ Sicherung einspielen</button>
     <button class="opt" data-a="info">ℹ️ ${state.lists.length} Listen · ${state.items.length} Punkte · ${Object.keys(state.known).length} bekannte Punkte</button>
     <p class="hint app-ver">App-Version ${APP_VERSION} · ${Object.keys(ICON_PNG).length + CAT_PNG.size} gezeichnete Icons</p>`, sh => {
     sh.querySelector('[data-a=theme]').onclick = themeSheet;
     sh.querySelector('[data-a=gh]').onclick = ghSettings;
+    const sb = sh.querySelector('[data-a=share]'); if (sb) sb.onclick = shareDevice;
     sh.querySelector('[data-a=export]').onclick = () => {
       const blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -1459,6 +1461,8 @@ function setStatus(st, detail) {
 function ghSettings() {
   const c = Object.assign({}, GH_DEFAULT, sync.cfg || {});
   openSheet(`<h3>Speicher im GitHub-Repo</h3>
+    ${sync.cfg ? '<button class="primary big-share" id="gh-share">📱 Weiteres Gerät verbinden (QR-Code)</button>'
+      : '<p class="sheet-text note-box"><b>Dieses Gerät ist noch nicht verbunden.</b> Am einfachsten: auf einem schon verbundenen Gerät (Smartphone oder PC) Menü ⋮ → „📱 Weiteres Gerät verbinden (QR-Code)“ antippen und den Code mit der Kamera dieses Geräts scannen.</p>'}
     <p class="sheet-text">Die Listen werden als Datei <code>${esc(c.path)}</code> im Branch <code>${esc(c.branch)}</code> des Repos gespeichert.
       Auf jedem Gerät einmal ein Token eintragen: GitHub → Settings → Developer settings → Fine-grained tokens,
       nur dieses Repo, Berechtigung „Contents: Read and write“. Das Token bleibt nur in diesem Browser.</p>
@@ -1466,7 +1470,6 @@ function ghSettings() {
     <div class="field"><label>Repo</label><input id="gh-repo" value="${esc(c.repo)}" autocapitalize="off" spellcheck="false"></div>
     <div class="field"><label>Token</label><input id="gh-token" type="password" value="${esc(c.token)}" placeholder="github_pat_…" autocapitalize="off" spellcheck="false"></div>
     <p class="sheet-text" id="gh-msg"></p>
-    ${sync.cfg ? '<button class="opt" id="gh-share">📱 Weiteres Gerät verbinden (QR-Code)</button>' : ''}
     <div class="actions">${sync.cfg ? '<button id="gh-off">Trennen</button>' : '<button data-close>Abbrechen</button>'}<button class="primary" id="gh-ok">Verbinden</button></div>`, sh => {
     const msg = sh.querySelector('#gh-msg');
     const share = sh.querySelector('#gh-share'); if (share) share.onclick = shareDevice;
