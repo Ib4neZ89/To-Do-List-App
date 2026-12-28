@@ -93,6 +93,7 @@ const ICON_WORDS = {
 };
 /* Gezeichnete Icons (icons/<schlüssel>.webp): Stichwörter wie bei ICON_WORDS; bei gleich langem Treffer gewinnt das Bild */
 const ICON_PNG = {
+  'paradiescreme-pulver': ["paradiescreme-pulver", "paradiescremepulver", "paradiescreme pulver"],
   'elektrorasierer': ["elektrorasierer", "rasierapparat"],
   'kamm': ["kamm"],
   'bademantel': ["bademantel"],
@@ -790,6 +791,7 @@ const REZ_ICON = {
   "gyros-gewürz selber machen": "cat-lm-rezepte-gewuerze-gewuerzmischungen", "gyros-gewürz: fertigmischungen": "cat-lm-rezepte-gewuerze-gewuerzmischungen",
   "thai-curry mit huhn": "cat-lm-rezepte-asiatisch-currys-thai-curry", "putengulasch": "cat-lm-rezepte-fleisch-rind-gulasch",
   "carbonara": "cat-lm-rezepte-pasta-spaghetti-carbonara",
+  "paradiescreme": "rez-paradiescreme",
   /* Gerichte, Bögen 62–64 */
   "alt-wiener apfelstrudel": "rez-apfelstrudel",
   "apfel-spekulatius-dessert": "rez-apfel-spekulatius-dessert",

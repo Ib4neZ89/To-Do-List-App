@@ -353,7 +353,7 @@ const REZ_RULES = [
   ['drinks/alkoholhaltig/cocktails-und-longdrinks/lagerita', /lagerita|bier-?mojito/], ['drinks/alkoholhaltig/cocktails-und-longdrinks/klassischer-mojito', /^mojito$|klassischer mojito/],
   ['drinks/alkoholhaltig/cocktails-und-longdrinks', /^(?!.*(sauce|soße|sosse|cream|kuchen|torte|marinade|glasur|braten|steak|rippchen|ribs|creme|dessert|tiramisu|pralin|pizza|flammkuchen|salat|suppe|auflauf|nudel|pasta|eis\b)).*(cocktail|longdrink|highball|shooter|mojito|colada|caipirinha|margarita|daiquiri|spritz|sour\b|mai tai|sunrise|cuba libre|iced? tea|sex on the beach|bloody mary|dark and stormy|moscow mule|negroni|paloma|batanga|breeze|larceny|bastard|pimm|fizz|\bgin\b|wodka|vodka|whiske?y|bourbon|tequila|\brum\b)/],
   ['gewuerze/gewuerzmischungen', /gewürz|würzmischung/],
-  ['desserts', /milchreis|grießbrei/],
+  ['desserts', /milchreis|grießbrei|paradiescreme/],
   ['grundlagen', /^(?!.*(soße|sauce)).*(fond\b|grundrezept|brühe selbst)/],
   ['suppen/gulaschsuppen', /gulaschsuppe/], ['suppen/partysuppen', /partysuppe/], ['eintoepfe/linseneintopf', /linsensuppe|linseneintopf/],
   ['pizza/flammkuchen', /flammkuchen/], ['pizza/pizzabroetchen', /pizzabrötchen/], ['pizza/teige', /pizzateig/], ['pizza/pizza-und-calzone', /pizza|calzone/],
@@ -1145,7 +1145,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '45';
+const APP_VERSION = '46';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
