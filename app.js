@@ -758,6 +758,7 @@ function itemHtml(it) {
       ${(rez ? sortZutaten(it.subs) : it.subs).map(s => `<li class="subitem ${s.done ? 'on' : ''}">
         <button class="check ${s.done ? 'on' : ''}" data-act="sub" data-sub="${s.id}" aria-label="Unterpunkt abhaken"><i></i></button>
         ${iconHtml(s.title, undefined, it.title)}<span class="st" data-act="sub" data-sub="${s.id}">${esc(rez ? subText(it, s) : s.title)}</span>${zk(s)}
+        <button class="solo" data-act="solosub" data-sub="${s.id}" aria-label="„${esc(s.title)}“ einzeln in die Liste" title="Einzeln in die Liste (ohne Gruppe)">${SOLO}</button>
         <button class="del" data-act="delsub" data-sub="${s.id}" aria-label="Unterpunkt löschen">×</button></li>`).join('')}
       <li class="sub-add"><span>＋</span><input data-subadd="${it.id}" placeholder="Unterpunkt hinzufügen" list="known-sub" enterkeyhint="next"></li>
       ${n ? `<li class="sub-collapse"><button data-act="expand">▴ Einklappen</button></li>` : ''}
@@ -928,17 +929,30 @@ function adoptKnown(key) {
   addItem(k.title, k.subs && k.subs.length ? k.subs : null, k.portionen, k.portEinheit);
   toast(`„${k.title}“ in die Liste übernommen`, true);
 }
+/* Einzelner Unterpunkt als eigener Eintrag (ohne Gruppe) in die aktive Liste */
+const SOLO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V4M4 8l4-4 4 4M3 2h10"/></svg>';
+function adoptSolo(title) {
+  title = (title || '').trim(); if (!title || !ui.list) return;
+  const same = itemsOf(ui.list).filter(i => norm(i.title) === norm(title));
+  const open = same.find(i => !i.done);
+  if (open) { scrollToItem(open.id); toast(`„${title}“ steht schon offen in der Liste`); return; }
+  if (same.length) return reopenItem(same[0]);
+  addItem(title, null);
+  toast(`„${title}“ einzeln in „${listById(ui.list).name}“ übernommen`, true);
+}
 function knownMenu(key) {
   const k = state.known[key]; if (!k) return;
   const where = state.items.filter(i => norm(i.title) === key).map(i => listById(i.listId)).filter(Boolean);
   openSheet(`<h3>${esc(k.title)}</h3>
-    <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count ? k.count + '× verwendet' : 'noch nicht verwendet'}${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
+    <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count ? k.count + '× verwendet' : 'noch nicht verwendet'}${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}</p>
     <button class="opt" data-a="adopt">＋ In diese Liste übernehmen</button>
+    ${(k.subs || []).length ? `<p class="hint solo-h">Unterpunkte einzeln in diese Liste (ohne Gruppe):</p>${k.subs.map((s, i) => `<button class="opt solo-opt" data-solo="${i}">${iconHtml(s, undefined, k.title)}<span class="solo-t">${esc(s)}</span><span class="solo-plus" aria-hidden="true">＋</span></button>`).join('')}` : ''}
     <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(knownCat(k)))}</button>
     <button class="opt" data-a="cats2">🗂️ Auch zeigen unter: ${(k.cats2 || []).filter(x => CAT_BY_ID[x]).length ? (k.cats2 || []).filter(x => CAT_BY_ID[x]).map(x => esc(catName(x))).join(', ') : 'keiner weiteren Rubrik'}</button>
     <button class="opt" data-a="fav">${k.fav ? '♡ Kein Favorit mehr' : '♥ Als Favorit markieren'}</button>
     <button class="opt danger" data-a="forget">🗑️ Aus dem Katalog entfernen</button>`, sh => {
     sh.querySelector('[data-a=adopt]').onclick = () => { closeSheet(); adoptKnown(key); };
+    sh.querySelectorAll('[data-solo]').forEach(b => b.onclick = () => { adoptSolo(k.subs[+b.dataset.solo]); b.classList.add('on'); });
     sh.querySelector('[data-a=cat]').onclick = () => catPicker(null, k);
     sh.querySelector('[data-a=cats2]').onclick = () => cats2Picker(key);
     sh.querySelector('[data-a=fav]').onclick = () => { closeSheet(); toggleFav(key); };
@@ -1163,7 +1177,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '50';
+const APP_VERSION = '51';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
@@ -1271,6 +1285,7 @@ function onItemsClick(e) {
     case 'zminus': stepZutat(id, btn.dataset.sub, -1); break;
     case 'zplus': stepZutat(id, btn.dataset.sub, 1); break;
     case 'delsub': deleteSub(id, btn.dataset.sub); break;
+    case 'solosub': { const it = itemById(id), s = it && it.subs.find(x => x.id === btn.dataset.sub); if (s) adoptSolo(isRecipe(it) && parseZutat(s.title) ? subText(it, s) : s.title); break; }
   }
 }
 $('#open-items').addEventListener('click', onItemsClick);

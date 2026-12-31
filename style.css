@@ -68,6 +68,13 @@ input{font:inherit;color:inherit}
 .subitem .check i{width:22px;height:22px;font-size:13px}
 .subitem .st{flex:1;padding:6px 4px;cursor:pointer;word-break:break-word}
 .subitem .del{width:36px;height:36px;color:var(--muted);font-size:18px}
+.subitem .solo{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);background:transparent;border:0;cursor:pointer;padding:0}
+.subitem .solo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#sheet .solo-h{margin:6px 20px 0}
+#sheet .solo-opt{padding:8px 20px 8px 28px;font-size:15px}
+#sheet .solo-opt .solo-t{flex:1;text-align:left}
+#sheet .solo-opt .solo-plus{color:var(--accent);font-weight:600}
+#sheet .solo-opt.on .solo-plus{color:var(--done)}
 /* Rezepte: Portionen und Mengenknöpfe je Zutat (wie in der Kochbuch-App; Zutatenknöpfe deutlich kleiner) */
 .subs .zkopf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 0 12px}
 .zurueckknopf{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:4px 2px;color:var(--accent);font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;min-height:36px}
