@@ -278,7 +278,12 @@ const CATS = [
   { id: 'baumarkt', name: 'Baumarkt & Werkzeug', icon: '🛠️' },
   { id: 'elektro', name: 'Elektrogeräte', icon: '🔌' },
   { id: 'angeln', name: 'Angeln & Camping', icon: '🎣', children: [
-    { id: 'angeln/geraet', name: 'Angelzeug', icon: '🪝' },
+    { id: 'angeln/geraet', name: 'Angelzeug', icon: '🪝', children: [
+      { id: 'angeln/geraet/ruten', name: 'Ruten & Rollen', icon: '🎣' },
+      { id: 'angeln/geraet/montage', name: 'Schnur, Haken & Montage', icon: '🪝' },
+      { id: 'angeln/geraet/landen', name: 'Landen & Versorgen', icon: '🥅' },
+      { id: 'angeln/geraet/taschen', name: 'Taschen & Boxen', icon: '🎒' },
+    ] },
     { id: 'angeln/koeder', name: 'Köder & Futter', icon: '🪱' },
     { id: 'angeln/camping', name: 'Camping & Lager', icon: '⛺' },
     { id: 'angeln/kleidung', name: 'Kleidung & Wetterschutz', icon: '🧥' },
@@ -328,7 +333,11 @@ const CAT_WORDS = {
   'kleidung/reise': ['kulturbeutel', 'koffer', 'rucksack', 'reisepass', 'ausweis', 'reiseadapter', 'nackenkissen', 'sonnenbrille', 'handtuch', 'reisetasche'],
   'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack', 'schraubendreher', 'akkuschrauber'],
   'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'headset', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank', 'trimmer', 'smartwatch'],
-  'angeln/geraet': ['rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein', 'angelschnur', 'blei', 'wirbel', 'pose', 'hakenlöser', 'abhakmatte'],
+  'angeln/geraet': ['angelschein', 'wathose'],
+  'angeln/geraet/ruten': ['rute', 'ruten', 'rodpod', 'angelrolle', 'bissanzeiger', 'rutenhalter', 'banksticks'],
+  'angeln/geraet/montage': ['vorfach', 'vorfächer', 'angelhaken', 'drilling', 'einzelhaken', 'angelschnur', 'geflochtene', 'monofil', 'blei', 'wirbel', 'pose', 'futterkorb', 'futterkörbe', 'knicklicht'],
+  'angeln/geraet/landen': ['kescher', 'hakenlöser', 'lösezange', 'abhakmatte', 'gaff', 'rachensperre', 'arterienklemme', 'schlagholz', 'priest', 'maßband', 'waage', 'waidgerecht'],
+  'angeln/geraet/taschen': ['köderbox', 'gerätekoffer', 'angelrucksack', 'rutentasche', 'angelkoffer'],
   'angeln/koeder': ['köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator', 'mais für', 'pellets', 'lockstoff', 'gummifisch', 'blinker', 'wobbler'],
   'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher', 'kühlakku', 'stirnlampe', 'campingtisch', 'liege', 'heringe', 'kartusche'],
   'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo', 'regenhose', 'watstiefel'],
@@ -1177,7 +1186,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '51';
+const APP_VERSION = '52';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
