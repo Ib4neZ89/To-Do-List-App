@@ -93,6 +93,7 @@ const ICON_WORDS = {
 };
 /* Gezeichnete Icons (icons/<schlüssel>.webp): Stichwörter wie bei ICON_WORDS; bei gleich langem Treffer gewinnt das Bild */
 const ICON_PNG = {
+  'waidgerecht': ["waidgerecht"],
   'fit-brokkoli': [" fit "],
   'panzertape': ["panzertape", "gaffa", "gewebeband"],
   'wischmop': ["wischmop", "wischmop-bezug"],
@@ -684,7 +685,7 @@ const ICON_PNG = {
   'ouzo': ["ouzo"],
   'rum': ["rum", "brauner rum"],
   'tequila': ["tequila"],
-  'kescher': ["kescher", "unterfangkescher", "waidgerecht"],
+  'kescher': ["kescher", "unterfangkescher"],
   'feeder-rute': ["feeder", "feederrute", "feeder-rute"],
   'spinn-rute': ["spinnrute", "spinn-rute", "spinnangel"],
   'kuehlbox-kompressor': ["kühlbox (kompressor)", "kompressorkühlbox", "kompressor-kühlbox"],
