@@ -869,7 +869,7 @@ function renderMenu(items) {
     : ui.menuFav ? `<li class="fav-bar"><div class="fb-t"><b>♥ Nur Favoriten</b><span>${nFav ? `${nFav} Favoriten · übrige Einträge und leere Rubriken ausgeblendet` : 'Noch keine Favoriten festgelegt'}</span></div>
        <div class="fb-a"><button type="button" class="${nFav ? '' : 'primary'}" data-fav="edit">✎ Auswahl</button></div></li>` : '';
   const empty = favOnly ? (nFav ? '<li class="hint menu-empty">Keine Favoriten in dieser Liste.</li>' : '') : '<li class="hint menu-empty">In dieser Liste kam noch nichts vor.</li>';
-  $('#menu-items').innerHTML = ui.showMenu ? bar + (treeHtml(entries.map(e => ({ cat: knownCat(e.k), html: cell(e, here[e.key]) })), 'm:', ui.menuTiles) || empty) : '';
+  $('#menu-items').innerHTML = ui.showMenu ? bar + (treeHtml(entries.flatMap(e => { const html = cell(e, here[e.key]), c = knownCat(e.k); return [c, ...(e.k.cats2 || []).filter(x => x !== c && CAT_BY_ID[x])].map(cat => ({ cat, html })); }), 'm:', ui.menuTiles) || empty) : '';
 }
 
 /* Rubriken als aufklappbare Gruppen (Untergruppen ebenso); prefix trennt den Auf-/Zu-Zustand von Erledigt und Katalog */
@@ -903,6 +903,22 @@ function catPicker(it, known) {
     });
   });
 }
+/* Weitere Rubriken: Der Katalogeintrag erscheint zusätzlich dort (z. B. Feuchte Tücher bei Drogerie und bei Camping) */
+function cats2Picker(key) {
+  const k = state.known[key]; if (!k) return;
+  const main = knownCat(k);
+  const opt = (c, lvl) => { const on = (k.cats2 || []).includes(c.id), isMain = c.id === main;
+    return `<button class="opt cat-opt ${on || isMain ? 'sel' : ''}" style="padding-left:${20 + (lvl - 1) * 22}px" data-c2="${c.id}" ${isMain ? 'disabled' : ''}>${catIcon(c, 'ci') || '·'} ${esc(c.name)}${isMain ? ' (Hauptrubrik)' : on ? ' ✓' : ''}</button>` + (c.children || []).map(x => opt(x, lvl + 1)).join(''); };
+  openSheet(`<h3>„${esc(k.title)}“ auch zeigen unter</h3><p class="hint">Antippen fügt eine Rubrik hinzu oder entfernt sie. Der Eintrag bleibt derselbe.</p>${CATS.map(c => opt(c, 1)).join('')}`, sh => {
+    sh.querySelectorAll('[data-c2]').forEach(b => b.onclick = () => {
+      snapshot();
+      const id = b.dataset.c2, s = new Set(k.cats2 || []);
+      if (s.has(id)) s.delete(id); else s.add(id);
+      if (s.size) k.cats2 = [...s]; else delete k.cats2;
+      save(); render(); cats2Picker(key);
+    });
+  });
+}
 function adoptKnown(key) {
   const k = state.known[key]; if (!k) return;
   const same = itemsOf(ui.list).filter(i => norm(i.title) === key);
@@ -919,10 +935,12 @@ function knownMenu(key) {
     <p class="hint">Aus dem Katalog bekannter Punkte · ${k.count ? k.count + '× verwendet' : 'noch nicht verwendet'}${where.length ? ' · steht in ' + [...new Set(where.map(l => l.name))].map(esc).join(', ') : ''}${(k.subs || []).length ? '<br>Unterpunkte: ' + k.subs.map(esc).join(', ') : ''}</p>
     <button class="opt" data-a="adopt">＋ In diese Liste übernehmen</button>
     <button class="opt" data-a="cat">🗂️ Rubrik: ${esc(catName(knownCat(k)))}</button>
+    <button class="opt" data-a="cats2">🗂️ Auch zeigen unter: ${(k.cats2 || []).filter(x => CAT_BY_ID[x]).length ? (k.cats2 || []).filter(x => CAT_BY_ID[x]).map(x => esc(catName(x))).join(', ') : 'keiner weiteren Rubrik'}</button>
     <button class="opt" data-a="fav">${k.fav ? '♡ Kein Favorit mehr' : '♥ Als Favorit markieren'}</button>
     <button class="opt danger" data-a="forget">🗑️ Aus dem Katalog entfernen</button>`, sh => {
     sh.querySelector('[data-a=adopt]').onclick = () => { closeSheet(); adoptKnown(key); };
     sh.querySelector('[data-a=cat]').onclick = () => catPicker(null, k);
+    sh.querySelector('[data-a=cats2]').onclick = () => cats2Picker(key);
     sh.querySelector('[data-a=fav]').onclick = () => { closeSheet(); toggleFav(key); };
     sh.querySelector('[data-a=forget]').onclick = () => {
       closeSheet(); snapshot(); delete state.known[key]; save(); render();
@@ -1145,7 +1163,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '48';
+const APP_VERSION = '49';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
