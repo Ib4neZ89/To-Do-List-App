@@ -328,8 +328,8 @@ const CAT_WORDS = {
   'kleidung/reise': ['kulturbeutel', 'koffer', 'rucksack', 'reisepass', 'ausweis', 'reiseadapter', 'nackenkissen', 'sonnenbrille', 'handtuch', 'reisetasche'],
   'baumarkt': ['schraube', 'dübel', 'nagel', 'bohrer', 'farbe', 'pinsel', 'kleber', 'silikon', 'werkzeug', 'hammer', 'säge', 'zange', 'klebeband', 'erde', 'dünger', 'leiste', 'holz', 'lack', 'schraubendreher', 'akkuschrauber'],
   'elektro': ['kabel', 'ladegerät', 'akku', 'lampe', 'glühbirne', 'leuchtmittel', 'adapter', 'stecker', 'mehrfachsteckdose', 'kopfhörer', 'headset', 'maus', 'tastatur', 'usb', 'hdmi', 'föhn', 'toaster', 'wasserkocher', 'batterie', 'knopfzelle', 'powerbank', 'trimmer', 'smartwatch'],
-  'angeln/geraet': ['rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein', 'angelschnur', 'blei', 'wirbel', 'pose', 'hakenlöser', 'abhakmatte', 'wathose', 'rutenhalter', 'banksticks', 'drilling', 'einzelhaken', 'geflochtene', 'monofil', 'futterkorb', 'futterkörbe', 'knicklicht', 'lösezange', 'gaff', 'rachensperre', 'arterienklemme', 'schlagholz', 'priest', 'maßband', 'waage', 'waidgerecht', 'gerätekoffer', 'angelrucksack', 'rutentasche', 'angelkoffer'],
-  'angeln/koeder': ['köderbox', 'köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator', 'mais für', 'pellets', 'lockstoff', 'gummifisch', 'blinker', 'wobbler'],
+  'angeln/geraet': ['kunstköder-montagen', 'kunstköder-zubehör', 'jigkopf', 'jigköpfe', 'offset-haken', 'texas-rig', 'carolina-rig', 'dropshot', 'cheburashka', 'ned-rig', 'free-rig', 'wacky', 'split shot', 'alabama', 'stinger', 'sprengring', 'snaps', 'fluorocarbon', 'stahlvorfach', 'titanvorfach', 'schonhaken', 'rassel', 'rute', 'ruten', 'rodpod', 'kescher', 'angelrolle', 'vorfach', 'angelhaken', 'bissanzeiger', 'angelschein', 'angelschnur', 'blei', 'wirbel', 'pose', 'hakenlöser', 'abhakmatte', 'wathose', 'rutenhalter', 'banksticks', 'drilling', 'einzelhaken', 'geflochtene', 'monofil', 'futterkorb', 'futterkörbe', 'knicklicht', 'lösezange', 'gaff', 'rachensperre', 'arterienklemme', 'schlagholz', 'priest', 'maßband', 'waage', 'waidgerecht', 'gerätekoffer', 'angelrucksack', 'rutentasche', 'angelkoffer'],
+  'angeln/koeder': ['gummiköder', 'shad', 'twister', 'pintail', 'senko', 'creature bait', 'gummikrebs', 'swimbait', 'gummifrosch', 'crankbait', 'minnow', 'twitchbait', 'jerkbait', 'glidebait', 'gliederwobbler', 'lipless', 'popper', 'oberflächenköder', 'metallköder', 'spinnerbait', 'chatterbait', 'tailspinner', 'zocker', 'pilker', 'blade bait', 'bucktail', 'rubber jig', 'streamer', 'jigs & fliegen', 'kunstköder', 'köderbox', 'köfi', 'köderfisch', 'köder', 'wurm', 'würmer', 'maden', 'futter', 'boilie', 'predator', 'mais für', 'pellets', 'lockstoff', 'gummifisch', 'blinker', 'wobbler'],
   'angeln/camping': ['zelt', 'kühlbox', 'stuhl', 'angelstuhl', 'angelzelt', 'camping', 'schlafsack', 'isomatte', 'bollerwagen', 'eimer', 'sitzauflage', 'taschenwärmer', 'gaskocher', 'kühlakku', 'stirnlampe', 'campingtisch', 'liege', 'heringe', 'kartusche'],
   'angeln/kleidung': ['regenjacke', 'gummistiefel', 'wathose', 'cappy', 'polbrille', 'mütze', 'handschuh', 'thermo', 'regenhose', 'watstiefel'],
 };
@@ -1177,7 +1177,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '62';
+const APP_VERSION = '63';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
