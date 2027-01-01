@@ -294,7 +294,7 @@ const CAT_WORDS = {
   'lm/obst': ['rhabarber', 'apfel', 'äpfel', 'banane', 'orange', 'mandarine', 'zitrone', 'limette', 'birne', 'traube', 'beere', 'kiwi', 'ananas', 'mango', 'melone', 'pfirsich', 'nektarine', 'pflaume', 'kirsche', 'obst', 'clementine', 'grapefruit'],
   'lm/kraeuter': ['salat', 'rucola', 'eisberg', 'feldsalat', 'petersilie', 'basilikum', 'schnittlauch', 'koriander', 'dill', 'minze', 'kräuter', 'romana'],
   'lm/milch': ['milch', 'sahne', 'schmand', 'joghurt', 'quark', 'crème', 'creme', 'ei', 'eier', 'kefir', 'buttermilch', 'schlagsahne', 'skyr', 'pudding', 'alpro'],
-  'lm/aufschnitt': ['fleischwurst', 'käse', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse', 'fleischsalat', 'eiersalat', 'kartoffelsalat', 'krautsalat', 'feinkost'],
+  'lm/aufschnitt': ['fleischwurst', 'käse', 'cheddar', 'gouda', 'feta', 'mozzarella', 'parmesan', 'aufschnitt', 'wurst', 'salami', 'schinken', 'mortadella', 'camembert', 'frischkäse', 'emmentaler', 'halloumi', 'schafskäse', 'butterkäse', 'fleischsalat', 'eiersalat', 'kartoffelsalat', 'krautsalat', 'feinkost'],
   'lm/fleisch': ['fleisch', 'hack', 'hähnchen', 'huhn', 'pute', 'schnitzel', 'steak', 'gulasch', 'bacon', 'speck', 'lachs', 'fisch', 'garnele', 'bratwurst', 'geschnetzeltes', 'sucuk', 'kotelett', 'filet'],
   'lm/streich': ['butterschmalz', 'butter', 'margarine', 'streichfein', 'knoblauchbutter', 'halbfettbutter', 'hummus', 'nutella', 'marmelade', 'konfitüre', 'honig', 'kräuterbutter', 'aufstrich', 'erdnussbutter', 'leberwurst', 'pflaumenmus', 'sirup'],
   'lm/fruehstueck': ['müsli', 'cornflakes', 'haferflocken', 'granola', 'cerealien', 'flakes', 'porridge', 'knuspermüsli', 'schokomüsli'],
@@ -1177,7 +1177,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '59';
+const APP_VERSION = '60';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
