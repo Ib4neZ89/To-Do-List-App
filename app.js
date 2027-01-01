@@ -307,8 +307,8 @@ const CAT_WORDS = {
   'lm/konserven/fisch': ['thunfisch', 'sardine', 'makrele', 'hering', 'rollmops', 'brathering', 'sardelle', 'ölsardine'],
   'lm/konserven/fleisch': ['würstchen', 'wiener', 'corned beef', 'frühstücksfleisch', 'leberkäse', 'schmalz'],
   'lm/konserven/fertig': ['ravioli', 'eintopf', 'chili con carne', 'suppe', 'terrine', 'fertiggericht', 'instant'],
-  'lm/wuerzen': ['salz', 'pfeffer', 'gewürz', 'paprikapulver', 'öl', 'olivenöl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'fond', 'ketchup', 'senf', 'mayo', 'mayonnaise', 'remoulade', 'sojasoße', 'soßenbinder', 'grillsoße', 'curry', 'zimt', 'oregano'],
-  'lm/backen': ['mehl', 'zucker', 'backpulver', 'hefe', 'stärke', 'vanillezucker', 'puderzucker', 'kakaopulver', 'backmischung', 'kuvertüre', 'gelatine', 'streusel', 'natron', 'mandeln gemahlen'],
+  'lm/wuerzen': ['asiatische gewürze', 'fischsauce', 'austernsauce', 'hoisin', 'reisessig', 'mirin', 'sambal', 'sternanis', 'szechuan', 'fünf-gewürze', 'ingwerpulver', 'sesam', 'salz', 'pfeffer', 'gewürz', 'paprikapulver', 'öl', 'olivenöl', 'essig', 'soße', 'sauce', 'pesto', 'brühe', 'fond', 'ketchup', 'senf', 'mayo', 'mayonnaise', 'remoulade', 'sojasoße', 'soßenbinder', 'grillsoße', 'curry', 'zimt', 'oregano'],
+  'lm/backen': ['raspelschokolade', 'schokostreusel', 'mehl', 'zucker', 'backpulver', 'hefe', 'stärke', 'vanillezucker', 'puderzucker', 'kakaopulver', 'backmischung', 'kuvertüre', 'gelatine', 'streusel', 'natron', 'mandeln gemahlen'],
   'lm/tk': ['tiefkühl', 'tk ', 'tkp', 'pizza', 'pommes', 'fischstäbchen', 'kroketten', 'rahmspinat', 'eiswürfel', 'eis', 'flammkuchen'],
   'lm/suess': ['süßes', 'süßigkeit', 'schoko', 'chips', 'snack', 'keks', 'butterkeks', 'gummibär', 'fruchtgummi', 'bonbon', 'colakracher', 'nüsse', 'erdnüsse', 'flips', 'salzstangen', 'nachos', 'popcorn', 'kaugummi', 'riegel', 'cracker'],
   'getraenke': ['getränk'],
@@ -1177,7 +1177,7 @@ function itemMenu(id) {
 }
 
 /* Versionsnummer: bei jeder Veröffentlichung zusammen mit CACHE in sw.js erhöhen */
-const APP_VERSION = '60';
+const APP_VERSION = '61';
 function mainMenu() {
   openSheet(`<h3>Menü</h3>
     <button class="opt" data-a="theme">🎨 Stil: ${THEMES[ui.theme].name}</button>
